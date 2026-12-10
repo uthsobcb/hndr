@@ -98,7 +98,7 @@ fun CommentItem(row: CommentRow.Comment, opAuthor: String?, onToggle: () -> Unit
                 )
                 if (isOp) Text("  OP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 if (node.time > 0) Text("  ·  ${relativeTime(node.time)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (row.collapsed) Text("  ·  +${row.hiddenCount} hidden", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (row.collapsed) Text(if (row.hiddenCount > 0) "  ·  +${row.hiddenCount} hidden" else "  ·  collapsed", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (!row.collapsed) {
                 Spacer(Modifier.height(6.dp))

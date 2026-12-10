@@ -17,6 +17,7 @@ data class ChildPage(val loaded: List<Long> = emptyList(), val cursor: Int = 0, 
 
 sealed interface CommentRow {
     val key: String
+    /** [hiddenCount]: loaded replies hidden by collapsing. */
     data class Comment(val node: CommentNode, val depth: Int, val collapsed: Boolean, val hiddenCount: Int) : CommentRow {
         override val key get() = "c${node.id}"
     }
@@ -77,7 +78,7 @@ data class CommentTree(
             for (id in page.loaded) {
                 val node = nodes[id] ?: continue
                 val isCollapsed = id in collapsed
-                out += CommentRow.Comment(node, depth, isCollapsed, if (isCollapsed) countLoaded(id) + 1 else 0)
+                out += CommentRow.Comment(node, depth, isCollapsed, if (isCollapsed) countLoaded(id) else 0)
                 if (!isCollapsed) walk(id, depth + 1)
             }
             val total = kidsOf(parentId).size

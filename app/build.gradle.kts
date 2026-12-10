@@ -43,6 +43,8 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+    // Robolectric reads the app variant's assets, so the migration test needs schemas there (debug only).
+    sourceSets["debug"].assets.srcDir("$projectDir/schemas")
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
