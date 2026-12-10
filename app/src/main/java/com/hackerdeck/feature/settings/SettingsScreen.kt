@@ -1,0 +1,226 @@
+package com.hackerdeck.feature.settings
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hackerdeck.BuildConfig
+import com.hackerdeck.core.common.openWeb
+import com.hackerdeck.core.designsystem.AppTopBar
+import com.hackerdeck.core.designsystem.ConfirmationDialog
+import com.hackerdeck.core.designsystem.SectionLabel
+import com.hackerdeck.domain.model.Feed
+import com.hackerdeck.domain.model.ReaderAppearance
+import com.hackerdeck.domain.model.SwipeSensitivity
+import com.hackerdeck.domain.model.ThemeMode
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+private data class Confirm(val title: String, val body: String, val label: String, val action: () -> Unit)
+
+@Composable
+fun SettingsScreen(snackbar: SnackbarHostState, onShowOnboarding: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+    val s = viewModel.settings.collectAsStateWithLifecycle().value ?: return
+    val context = LocalContext.current
+    var confirm by remember { mutableStateOf<Confirm?>(null) }
+    var info by remember { mutableStateOf<Pair<String, String>?>(null) }
+    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.showSnackbar(it) } } }
+
+    val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(viewModel::exportJson) }
+    val exportLinks = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(viewModel::exportLinks) }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(viewModel::import) }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item { AppTopBar("Settings") }
+
+        item { Section("Appearance") }
+        item {
+            ChoiceRow("Theme", s.themeMode, ThemeMode.entries, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { v -> viewModel.update { it.copy(themeMode = v) } }
+            ChoiceRow("Reader appearance", s.readerAppearance, ReaderAppearance.entries, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { v -> viewModel.update { it.copy(readerAppearance = v) } }
+            SliderRow("Reader font size", s.readerFontSize, 14..26) { v -> viewModel.update { it.copy(readerFontSize = v) } }
+        }
+
+        item { Section("Discovery") }
+        item {
+            ChoiceRow("Default feed", s.defaultFeed, Feed.entries, { it.label }) { v -> viewModel.update { it.copy(defaultFeed = v) } }
+            ChoiceRow("Daily deck", s.dailyDeckSize, listOf(15, 30, 50, 0), { if (it == 0) "Unlimited" else "$it stories" }) { v -> viewModel.update { it.copy(dailyDeckSize = v) } }
+            ChoiceRow("Swipe sensitivity", s.swipeSensitivity, SwipeSensitivity.entries, { it.label }) { v -> viewModel.update { it.copy(swipeSensitivity = v) } }
+            SwitchRow("Article previews", "Fetch images and descriptions from article sites", s.fetchMetadata) { v -> viewModel.update { it.copy(fetchMetadata = v) } }
+            SwitchRow("Show thumbnails", null, s.showThumbnails) { v -> viewModel.update { it.copy(showThumbnails = v) } }
+            SwitchRow("Hide dismissed stories", "Skipped stories never come back to the deck", s.hideDismissed) { v -> viewModel.update { it.copy(hideDismissed = v) } }
+            SwitchRow("Haptic feedback", null, s.haptics) { v -> viewModel.update { it.copy(haptics = v) } }
+            SwitchRow("Reduce motion", "Simpler, shorter animations", s.reducedMotion) { v -> viewModel.update { it.copy(reducedMotion = v) } }
+            ActionRow("Show onboarding again", null, onClick = onShowOnboarding)
+        }
+
+        item { Section("Data and privacy") }
+        item {
+            ActionRow("Export library (JSON)", "Saved stories, read state and collections") { exportJson.launch("hackerdeck-${LocalDate.now()}.json") }
+            ActionRow("Export article links", "Plain text list of titles and URLs") { exportLinks.launch("hackerdeck-links-${LocalDate.now()}.txt") }
+            ActionRow("Import backup", "Merges a HackerDeck JSON backup into your library") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            ActionRow("Clear dismissed stories", "Skipped stories may appear again") {
+                confirm = Confirm("Clear dismissed stories?", "Stories you skipped may show up in your deck again. Saved stories aren't affected.", "Clear", viewModel::clearDismissed)
+            }
+            ActionRow("Clear reading history", null) {
+                confirm = Confirm("Clear reading history?", "Your recently viewed list will be emptied.", "Clear", viewModel::clearHistory)
+            }
+            ActionRow("Clear cached content", "Feeds, unsaved stories, previews and images") {
+                confirm = Confirm("Clear cached content?", "Cached feeds and images will be downloaded again when needed. Your library is kept.", "Clear", viewModel::clearCache)
+            }
+            ActionRow("Reset all data", "Deletes your library, collections, history and settings", destructive = true) {
+                confirm = Confirm("Reset HackerDeck?", "This permanently deletes your saved stories, collections, swipe and reading history, and settings. Export a backup first if you want to keep anything.", "Reset everything", viewModel::resetAll)
+            }
+            ActionRow("Privacy", null) { info = "Privacy" to PRIVACY }
+        }
+
+        item { Section("About") }
+        item {
+            ActionRow("Version", BuildConfig.VERSION_NAME) {}
+            ActionRow("Hacker News", "news.ycombinator.com") { context.openWeb("https://news.ycombinator.com/") }
+            ActionRow("Attribution", "Stories and comments come from the official Hacker News API") { context.openWeb("https://github.com/HackerNews/API") }
+            if (BuildConfig.REPO_URL.isNotBlank()) ActionRow("Source code", BuildConfig.REPO_URL) { context.openWeb(BuildConfig.REPO_URL) }
+            ActionRow("Open-source licenses", null) { info = "Open-source licenses" to LICENSES }
+            Text(
+                "HackerDeck is an independent Hacker News client. It is not affiliated with, endorsed by or sponsored by Hacker News or Y Combinator.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            )
+        }
+    }
+
+    confirm?.let { c -> ConfirmationDialog(c.title, c.body, c.label, onConfirm = c.action, onDismiss = { confirm = null }) }
+    info?.let { (title, body) ->
+        AlertDialog(
+            onDismissRequest = { info = null },
+            title = { Text(title) },
+            text = { Text(body, Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = { TextButton(onClick = { info = null }) { Text("Close") } },
+        )
+    }
+}
+
+@Composable
+private fun Section(title: String) = SectionLabel(title, Modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 6.dp))
+
+@Composable
+private fun ActionRow(title: String, subtitle: String?, destructive: Boolean = false, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+        subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun <T> ChoiceRow(title: String, value: T, options: List<T>, label: (T) -> String, onSelect: (T) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    ActionRow(title, label(value)) { open = true }
+    if (open) AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { o ->
+                    Row(
+                        Modifier.fillMaxWidth().selectable(o == value, role = Role.RadioButton) { onSelect(o); open = false }.heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(o == value, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(label(o))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
+    )
+}
+
+@Composable
+private fun SliderRow(title: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    var local by remember(value) { mutableStateOf(value.toFloat()) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Row {
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text("${local.toInt()} sp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(
+            local, { local = it }, valueRange = range.first.toFloat()..range.last.toFloat(), steps = range.last - range.first - 1,
+            onValueChangeFinished = { onChange(local.toInt()) },
+        )
+        Spacer(Modifier.height(4.dp))
+    }
+}
+
+private val PRIVACY = """
+HackerDeck has no accounts, ads, analytics or tracking identifiers, and no server of its own.
+
+Your saved stories, collections, swipe history, reading history and settings are stored only on this device. They're excluded from cloud backup; use Export to keep a copy.
+
+To show stories, the app talks to the official Hacker News API (hacker-news.firebaseio.com). With "Article previews" on, it also fetches the linked article page to read its title image and description, and loads images and icons from those sites. Opening an article loads it in your browser.
+
+Those services see normal network information such as your IP address and that a request was made, just as when you visit them in a browser. HackerDeck doesn't make you anonymous.
+
+The preview fetcher never sends cookies or credentials, refuses non-web links and private or local network addresses, and stops after a small amount of data.
+""".trimIndent()
+
+private val LICENSES = """
+Android Jetpack (Compose, Room, Navigation, DataStore, Lifecycle, Browser, SplashScreen) — Apache License 2.0
+Kotlin, kotlinx.coroutines, kotlinx.serialization — Apache License 2.0
+Dagger / Hilt — Apache License 2.0
+Retrofit, OkHttp — Apache License 2.0
+Coil — Apache License 2.0
+jsoup — MIT License
+Material Icons — Apache License 2.0
+
+Hacker News content is provided by the official Hacker News API and remains the property of its authors.
+""".trimIndent()

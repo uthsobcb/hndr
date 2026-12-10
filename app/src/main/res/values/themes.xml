@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.HackerDeck" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+    <style name="Theme.HackerDeck.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.HackerDeck</item>
+    </style>
+    <color name="background">#F8F7F4</color>
+    <color name="accent">#FF6600</color>
+</resources>

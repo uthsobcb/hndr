@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.HackerDeck" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+    <color name="background">#101010</color>
+</resources>

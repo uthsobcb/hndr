@@ -1,0 +1,36 @@
+package com.hackerdeck.domain.model
+
+import com.hackerdeck.core.database.SwipeEvent
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Feed order preserved; anything excluded or already queued is dropped; duplicates removed. */
+fun unseenIds(feedIds: List<Long>, excluded: Set<Long>, queued: Set<Long>): List<Long> =
+    feedIds.asSequence().distinct().filter { it !in excluded && it !in queued }.toList()
+
+/** [start, end) epoch millis of a local calendar day; DST-safe (days can be 23 or 25 hours). */
+fun dayBounds(date: LocalDate, zone: ZoneId): Pair<Long, Long> =
+    date.atStartOfDay(zone).toInstant().toEpochMilli() to date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+data class DailyDeckStatus(val size: Int, val swipedToday: Int, val savedToday: Int, val skippedToday: Int, val continued: Boolean) {
+    val unlimited get() = size <= 0
+    val remaining: Int? get() = if (unlimited) null else (size - swipedToday).coerceAtLeast(0)
+    /** The completion screen shows once the day's quota is used, until the user opts into more. */
+    val isComplete get() = !unlimited && !continued && swipedToday >= size
+    val progress get() = if (unlimited) 0f else (swipedToday.toFloat() / size).coerceIn(0f, 1f)
+}
+
+data class DayActivity(val date: LocalDate, val saved: Int, val skipped: Int) {
+    val total get() = saved + skipped
+}
+
+/** Buckets swipe events into the last [days] local days ending at [today], oldest first. */
+fun dailyHistory(events: List<SwipeEvent>, today: LocalDate, zone: ZoneId, days: Int = 7): List<DayActivity> {
+    val byDay = events.groupBy { Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate() }
+    return (days - 1 downTo 0).map { back ->
+        val d = today.minusDays(back.toLong())
+        val list = byDay[d].orEmpty()
+        DayActivity(d, list.count { it.direction == SwipeDirection.SAVE.name }, list.count { it.direction == SwipeDirection.DISMISS.name })
+    }
+}
