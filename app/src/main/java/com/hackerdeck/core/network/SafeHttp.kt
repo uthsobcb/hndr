@@ -89,3 +89,5 @@ fun Response.limitedHtml(maxBytes: Long): String? = use {
     val bytes = source.buffer.readByteArray(minOf(source.buffer.size, maxBytes))
     String(bytes, type?.charset() ?: Charsets.UTF_8)
 }
+
+// Cleartext HTTP is disabled app-wide (targetSdk default): plain-HTTP article sites simply get no preview.

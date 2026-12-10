@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -117,7 +118,7 @@ class SwipeCardState {
 /** Lets the action buttons drive the same animation path as a gesture. */
 @Stable
 class CardStackState {
-    internal var top: SwipeCardState? by mutableStateOf(null)
+    internal var top: SwipeCardState? = null
     internal var onTopSwiped: ((SwipeDir) -> Unit)? = null
     internal var reducedMotion = false
     val isBusy get() = top?.exiting == true
@@ -152,10 +153,12 @@ fun StoryCardStack(
     BoxWithConstraints(modifier) {
         val visible = stories.take(3)
         val topState = visible.firstOrNull()?.let { story -> key(story.id) { remember { SwipeCardState() } } }
-        state.top = topState
         val currentOnSwiped by rememberUpdatedState(onSwiped)
         val topStory = visible.firstOrNull()
-        state.onTopSwiped = topStory?.let { s -> { dir: SwipeDir -> currentOnSwiped(s, dir) } }
+        SideEffect {
+            state.top = topState
+            state.onTopSwiped = topStory?.let { s -> { dir: SwipeDir -> currentOnSwiped(s, dir) } }
+        }
         val widthPx = constraints.maxWidth.toFloat()
         val dragProgress = topState?.let { (abs(it.offset.value.x) / (widthPx * threshold)).coerceIn(0f, 1f) } ?: 0f
 
@@ -211,6 +214,8 @@ fun StorySwipeCard(
     val latestOnSwiped by rememberUpdatedState(onSwiped)
     val latestOnOpen by rememberUpdatedState(onOpen)
     val flingVelocity = with(density) { 1100.dp.toPx() }
+    val threshold by rememberUpdatedState(thresholdFraction)
+    val reducedNow by rememberUpdatedState(reduced)
 
     LaunchedEffect(Unit) {
         if (enterFrom != null && enterFrom != SwipeDir.UP) {
@@ -252,9 +257,14 @@ fun StorySwipeCard(
                         drag = cardState.offset.value
                         scope.launch { cardState.offset.stop() }
                     },
-                    onDragCancel = { scope.launch { cardState.settle(Offset.Zero, reduced) } },
+                    onDragCancel = { scope.launch { cardState.settle(Offset.Zero, reducedNow) } },
                     onDragEnd = {
                         if (cardState.exiting) return@detectDragGestures
+                        // Measured size is read here, at release; the gesture block outlives early compositions.
+                        val w = cardState.size.width.toFloat().coerceAtLeast(1f)
+                        val h = cardState.size.height.toFloat().coerceAtLeast(1f)
+                        val thresholdFraction = threshold
+                        val reduced = reducedNow
                         val v = tracker.calculateVelocity().let { Offset(it.x, it.y) }
                         val pos = cardState.offset.value
                         val horizontal = abs(pos.x) >= abs(pos.y) * 0.8f

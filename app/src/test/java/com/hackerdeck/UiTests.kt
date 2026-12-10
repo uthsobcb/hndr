@@ -76,6 +76,18 @@ class DiscoverUiTest {
         rule.onNodeWithText("Headline 2").assertIsDisplayed()
     }
 
+    @Test fun shortDragSnapsBackWithoutAnyAction() {
+        launch(1, 2)
+        rule.onNodeWithTag("swipe_card").performTouchInput {
+            down(center); moveBy(androidx.compose.ui.geometry.Offset(60f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(40f, 0f)); up()
+        }
+        rule.awaitCondition { true }
+        repeat(20) { rule.mainClock.advanceTimeBy(50); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle() }
+        assertFalse(isSaved(1))
+        assertTrue(excluded().isEmpty())
+        rule.onNodeWithText("Headline 1").assertIsDisplayed()
+    }
+
     @Test fun swipeLeftDismissesWithoutSaving() {
         launch(1, 2)
         rule.onNodeWithTag("swipe_card").performTouchInput { swipeLeft(durationMillis = 200) }

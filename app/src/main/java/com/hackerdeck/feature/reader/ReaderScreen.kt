@@ -32,7 +32,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -164,9 +165,8 @@ fun ReaderScreen(onBack: () -> Unit, viewModel: ReaderViewModel = hiltViewModel(
                 }
                 is ReaderState.Ready -> {
                     val parser = rememberHtmlParser { context.openWeb(it) }
-                    val blocks by produceState<List<HtmlBlock>?>(null, s.article.html, parser) {
-                        value = withContext(Dispatchers.Default) { parser.parse(s.article.html) }
-                    }
+                    var blocks by remember(s.article.html) { mutableStateOf<List<HtmlBlock>?>(null) }
+                    LaunchedEffect(s.article.html, parser) { blocks = withContext(Dispatchers.Default) { parser.parse(s.article.html) } }
                     Box(Modifier.fillMaxSize().verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
                         Column(Modifier.widthIn(max = 680.dp).padding(horizontal = 24.dp, vertical = 20.dp)) {
                             s.article.title?.let {
