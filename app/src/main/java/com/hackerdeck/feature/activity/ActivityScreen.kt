@@ -1,5 +1,6 @@
 package com.hackerdeck.feature.activity
 
+import com.hackerdeck.domain.model.swipeStreak
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +70,7 @@ data class ActivityStats(
     val read: Int = 0,
     val savedTotal: Int = 0,
     val week: List<DayActivity> = emptyList(),
+    val streak: Int = 0,
 ) {
     /** Share of saved stories marked read; null before anything is saved. */
     val completion: Int? get() = if (savedTotal == 0) null else (read * 100 / savedTotal)
@@ -82,14 +84,19 @@ class ActivityViewModel @Inject constructor(library: LibraryRepository) : ViewMo
 
     val stats = today.flatMapLatest { date ->
         val zone = ZoneId.systemDefault()
-        val weekStart = dayBounds(date.minusDays(6), zone).first
+        // ponytail: streaks are counted over the last year of swipes; a longer streak shows as 366.
+        val yearStart = dayBounds(date.minusDays(365), zone).first
         combine(
             library.swipeCounts(0, Long.MAX_VALUE),
             library.readCount(),
             library.savedCount(),
-            library.swipeEventsSince(weekStart).map { dailyHistory(it, date, zone) },
-        ) { all, read, savedTotal, week ->
-            ActivityStats(all.saved + all.skipped, all.saved, all.skipped, read, savedTotal, week)
+            library.swipeEventsSince(yearStart),
+        ) { all, read, savedTotal, events ->
+            ActivityStats(
+                all.saved + all.skipped, all.saved, all.skipped, read, savedTotal,
+                week = dailyHistory(events, date, zone),
+                streak = swipeStreak(events.map { it.timestamp }, date, zone),
+            )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -113,6 +120,8 @@ fun ActivityScreen(onOpenStory: (Long) -> Unit, viewModel: ActivityViewModel = h
                     if (s.discovered == 0) "Nothing discovered yet." else "You've considered ${s.discovered} stories and kept ${s.saved}.",
                     style = MaterialTheme.typography.headlineSmall,
                 )
+                Spacer(Modifier.height(12.dp))
+                StreakPill(s.streak)
                 Spacer(Modifier.height(20.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     BigStat("${s.saved}", "saved")
@@ -148,6 +157,23 @@ fun ActivityScreen(onOpenStory: (Long) -> Unit, viewModel: ActivityViewModel = h
             items(recent, key = { "r" + it.story.id }) { RecentRow(it) { onOpenStory(it.story.id) } }
         }
     }
+}
+
+@Composable
+private fun StreakPill(streak: Int) {
+    val text = when (streak) {
+        0 -> "Swipe a story today to start a streak"
+        1 -> "🔥 1-day streak. Come back tomorrow"
+        else -> "🔥 $streak-day streak"
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = if (streak > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .background(if (streak > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+    )
 }
 
 @Composable

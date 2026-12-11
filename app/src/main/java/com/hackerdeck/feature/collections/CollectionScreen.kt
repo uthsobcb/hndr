@@ -1,5 +1,7 @@
 package com.hackerdeck.feature.collections
 
+import com.hackerdeck.core.designsystem.toast
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,7 +72,7 @@ class CollectionViewModel @Inject constructor(
 }
 
 @Composable
-fun CollectionScreen(onBack: () -> Unit, onOpenStory: (Long) -> Unit, viewModel: CollectionViewModel = hiltViewModel()) {
+fun CollectionScreen(snackbar: SnackbarHostState, onBack: () -> Unit, onOpenStory: (Long) -> Unit, viewModel: CollectionViewModel = hiltViewModel()) {
     val collection by viewModel.collection.collectAsStateWithLifecycle()
     val items by viewModel.items.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -78,7 +80,7 @@ fun CollectionScreen(onBack: () -> Unit, onOpenStory: (Long) -> Unit, viewModel:
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    LaunchedEffect(viewModel) { viewModel.messages.collect { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show() } }
+    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.toast(it) } } }
 
     Column(Modifier.fillMaxSize()) {
         AppTopBar(

@@ -35,7 +35,14 @@ class LibraryRepository @Inject constructor(private val db: HackerDeckDatabase) 
         stories.upsert(story)
         library.insert(SavedStoryEntity(story.id, System.currentTimeMillis()))
     }
-    suspend fun remove(ids: List<Long>) = library.delete(ids)
+    /** Removes saved stories and returns what's needed to put them back exactly, collections included. */
+    suspend fun remove(ids: List<Long>): RemovedStories = db.withTransaction {
+        RemovedStories(library.byIds(ids), collections.refsFor(ids)).also { library.delete(ids) }
+    }
+    suspend fun restore(removed: RemovedStories) = db.withTransaction {
+        library.insertAll(removed.saved)
+        collections.addRefs(removed.refs)
+    }
     suspend fun setRead(ids: List<Long>, read: Boolean) = library.setRead(ids, read)
     suspend fun setArchived(ids: List<Long>, archived: Boolean) = library.setArchived(ids, archived)
 
@@ -133,3 +140,6 @@ class LibraryRepository @Inject constructor(private val db: HackerDeckDatabase) 
     }
     suspend fun resetAll() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
 }
+
+
+data class RemovedStories(val saved: List<SavedStoryEntity>, val refs: List<CollectionStoryCrossRef>)

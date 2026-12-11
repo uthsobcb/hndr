@@ -13,6 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** A toast; [undo] adds an Undo action. */
+data class LibraryMessage(val text: String, val undo: (() -> Unit)? = null)
 
 /** null filter = Collections tab. */
 data class LibraryQuery(val filter: LibraryFilter? = LibraryFilter.ALL, val sort: LibrarySort = LibrarySort.RECENT, val search: String = "")
@@ -46,7 +50,7 @@ class LibraryViewModel @Inject constructor(
     val unread = library.unreadCount().state(0)
     val collections = library.collections().state(emptyList())
     val settings = settingsRepo.settings.state(null)
-    private val _messages = Channel<String>(Channel.BUFFERED)
+    private val _messages = Channel<LibraryMessage>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     fun setFilter(f: LibraryFilter?) { query.update { it.copy(filter = f) }; selection.value = emptySet() }
@@ -57,13 +61,24 @@ class LibraryViewModel @Inject constructor(
     fun toggleLayout() = viewModelScope.launch { settingsRepo.update { it.copy(libraryCompact = !it.libraryCompact) } }
 
     fun setRead(ids: Collection<Long>, read: Boolean) = act { library.setRead(ids.toList(), read) }
-    fun setArchived(ids: Collection<Long>, archived: Boolean) = act { library.setArchived(ids.toList(), archived); _messages.send(if (archived) "Archived" else "Moved back to library") }
-    fun remove(ids: Collection<Long>) = act { library.remove(ids.toList()); _messages.send(if (ids.size == 1) "Removed from library" else "Removed ${ids.size} stories") }
+    fun setArchived(ids: Collection<Long>, archived: Boolean): Job = act {
+        val list = ids.toList()
+        library.setArchived(list, archived)
+        val what = if (list.size == 1) "" else " ${list.size} stories"
+        _messages.send(LibraryMessage(if (archived) "Archived$what" else "Moved$what back to library") { setArchivedQuietly(list, !archived) })
+    }
+    private fun setArchivedQuietly(ids: List<Long>, archived: Boolean) = act { library.setArchived(ids, archived) }
+
+    fun remove(ids: Collection<Long>) = act {
+        val removed = library.remove(ids.toList())
+        val text = if (ids.size == 1) "Removed from library" else "Removed ${ids.size} stories"
+        _messages.send(LibraryMessage(text) { act { library.restore(removed) } })
+    }
     fun addToCollections(ids: Collection<Long>, collectionIds: Set<Long>) = act { collectionIds.forEach { library.addToCollection(it, ids.toList()) } }
     fun markOpened(id: Long) = act { library.setRead(listOf(id), true) }
 
     fun createCollection(name: String) = viewModelScope.launch {
-        try { library.createCollection(name) } catch (e: DuplicateCollectionException) { _messages.send(e.message!!) }
+        try { library.createCollection(name) } catch (e: DuplicateCollectionException) { _messages.send(LibraryMessage(e.message!!)) }
     }
 
     private fun act(block: suspend () -> Unit) = viewModelScope.launch {
@@ -71,7 +86,7 @@ class LibraryViewModel @Inject constructor(
             block(); selection.value = emptySet()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            _messages.send("Couldn't update your library. Please try again.")
+            _messages.send(LibraryMessage("Couldn't update your library. Please try again."))
         }
     }
 }

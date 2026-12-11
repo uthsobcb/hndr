@@ -73,6 +73,10 @@ import com.hackerdeck.core.common.HtmlBlockParser
 import com.hackerdeck.core.common.readingMinutes
 import com.hackerdeck.core.database.ArticleMetadataEntity
 import com.hackerdeck.core.database.StoryEntity
+import com.hackerdeck.core.designsystem.fluidBackground
+import com.hackerdeck.core.designsystem.isSurfaceDark
+import com.hackerdeck.core.designsystem.rememberFluidPhase
+import com.hackerdeck.core.designsystem.rememberHaptics
 import com.hackerdeck.core.designsystem.DomainIdentity
 import com.hackerdeck.core.designsystem.HackerDeckTheme
 import com.hackerdeck.core.designsystem.LocalHackerDeckColors
@@ -231,6 +235,11 @@ fun StorySwipeCard(
     val xProgress = (offset.x / (w * thresholdFraction)).coerceIn(-1f, 1f)
     val upProgress = (-offset.y / (h * thresholdFraction)).coerceIn(0f, 1f).takeIf { abs(offset.y) > abs(offset.x) } ?: 0f
 
+    // A tick each time the drag crosses the release point, so you can feel that letting go will count.
+    val haptics = rememberHaptics()
+    val armed = !cardState.exiting && (abs(xProgress) >= 1f || upProgress >= 1f)
+    LaunchedEffect(armed) { if (armed) haptics.tick() }
+
     val a11ySave = remember { CustomAccessibilityAction("Save to library") { scope.launch { cardState.fling(SwipeDir.RIGHT, Offset.Zero, true, latestOnSwiped) }; true } }
     val a11ySkip = remember { CustomAccessibilityAction("Skip story") { scope.launch { cardState.fling(SwipeDir.LEFT, Offset.Zero, true, latestOnSwiped) }; true } }
 
@@ -349,7 +358,10 @@ fun StoryCardContent(story: StoryEntity, metadata: ArticleMetadataEntity?, modif
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = if (elevated) 6.dp else 0.dp,
     ) {
-        Column(Modifier.fillMaxSize()) {
+        // Only the front card drifts; the ones behind it hold still to save battery.
+        val phase = rememberFluidPhase(animate = elevated && !settings.reducedMotion)
+        val dark = isSurfaceDark()
+        Column(Modifier.fillMaxSize().fluidBackground(story.id, phase, dark)) {
             var imageFailed by remember(image) { mutableStateOf(false) }
             if (image != null && !imageFailed) {
                 SubcomposeAsyncImage(

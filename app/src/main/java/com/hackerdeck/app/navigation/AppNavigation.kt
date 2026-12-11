@@ -77,7 +77,8 @@ fun HackerDeckNavHost(showOnboarding: Boolean, navController: NavHostController 
     val showBar = tabs.any { tab -> destination?.hierarchy?.any { it.hasRoute(tab.type) } == true }
 
     Scaffold(
-        snackbarHost = { AppSnackbarHost(snackbar) },
+        // Discover keeps its Skip/Undo/Save buttons at the bottom; lift toasts above them.
+        snackbarHost = { AppSnackbarHost(snackbar, Modifier.padding(bottom = if (destination?.hasRoute(DiscoverRoute::class) == true) 88.dp else 0.dp)) },
         bottomBar = { if (showBar) AppBottomNavigation(navController, destination) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
@@ -116,13 +117,14 @@ fun HackerDeckNavHost(showOnboarding: Boolean, navController: NavHostController 
             }
             composable<StoryRoute> {
                 StoryScreen(
+                    snackbar = snackbar,
                     onBack = { navController.popBackStack() },
                     onOpenReader = { navController.navigate(ReaderRoute(it)) },
                 )
             }
             composable<ReaderRoute> { ReaderScreen(onBack = { navController.popBackStack() }) }
             composable<CollectionRoute> {
-                CollectionScreen(onBack = { navController.popBackStack() }, onOpenStory = { navController.navigate(StoryRoute(it)) })
+                CollectionScreen(snackbar = snackbar, onBack = { navController.popBackStack() }, onOpenStory = { navController.navigate(StoryRoute(it)) })
             }
             composable<DismissedRoute> {
                 DismissedScreen(onBack = { navController.popBackStack() }, onOpenStory = { navController.navigate(StoryRoute(it)) })

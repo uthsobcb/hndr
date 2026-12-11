@@ -1,5 +1,14 @@
 package com.hackerdeck.feature.library
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.background
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import com.hackerdeck.core.designsystem.rememberHaptics
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -85,7 +94,14 @@ fun LibraryScreen(
     var pickFor by remember { mutableStateOf<Set<Long>?>(null) }
     var newCollection by remember { mutableStateOf(false) }
 
-    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.toast(it) } } }
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { m ->
+            launch {
+                val r = snackbar.toast(m.text, actionLabel = m.undo?.let { "Undo" })
+                if (r == SnackbarResult.ActionPerformed) m.undo?.invoke()
+            }
+        }
+    }
     BackHandler(selection.isNotEmpty()) { viewModel.clearSelection() }
 
     Column(Modifier.fillMaxSize()) {
@@ -156,6 +172,7 @@ fun LibraryScreen(
                 list.isEmpty() -> LibraryEmpty(query)
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                     items(list, key = { it.story.id }) { item ->
+                        Column(Modifier.animateItem()) {
                         LibraryRow(
                             item, compact, settings?.showThumbnails != false, item.story.id in selection, selection.isNotEmpty(),
                             onOpen = { onOpenStory(item.story.id) },
@@ -163,10 +180,11 @@ fun LibraryScreen(
                             onRead = { viewModel.setRead(listOf(item.story.id), !item.isRead) },
                             onArchive = { viewModel.setArchived(listOf(item.story.id), !item.isArchived) },
                             onCollect = { pickFor = setOf(item.story.id) },
-                            onRemove = { confirmRemove = setOf(item.story.id) },
+                            onRemove = { viewModel.remove(setOf(item.story.id)) },
                             onOpenArticle = { viewModel.markOpened(item.story.id) },
                         )
                         HorizontalDivider(Modifier.padding(start = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
                 }
             }
@@ -176,7 +194,7 @@ fun LibraryScreen(
     confirmRemove?.let { ids ->
         ConfirmationDialog(
             title = if (ids.size == 1) "Remove this story?" else "Remove ${ids.size} stories?",
-            body = "They'll be removed from your library and any collections. This can't be undone.",
+            body = "They'll be removed from your library and any collections. You can undo this right after.",
             confirmLabel = "Remove",
             onConfirm = { viewModel.remove(ids) },
             onDismiss = { confirmRemove = null },
@@ -219,6 +237,7 @@ fun LibraryRow(
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     val s = item.story
+    SwipeRow(item, enabled = !selecting, onRead = onRead, onArchive = onArchive) {
     StoryListItem(
         item, compact, showThumbnail, selected,
         onClick = { if (selecting) onToggleSelect() else onOpen() },
@@ -236,6 +255,45 @@ fun LibraryRow(
                 DropdownMenuItem(text = { Text(removeLabel, color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; onRemove() })
             }
         }
+    }
+    }
+}
+
+/** Swipe right toggles read, swipe left toggles archive. The row springs back; the list animates any removal. */
+@Composable
+private fun SwipeRow(item: LibraryItem, enabled: Boolean, onRead: () -> Unit, onArchive: () -> Unit, content: @Composable () -> Unit) {
+    val haptics = rememberHaptics()
+    val state = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
+        when (v) {
+            SwipeToDismissBoxValue.StartToEnd -> { haptics.confirm(); onRead() }
+            SwipeToDismissBoxValue.EndToStart -> { haptics.confirm(); onArchive() }
+            SwipeToDismissBoxValue.Settled -> {}
+        }
+        false
+    })
+    SwipeToDismissBox(
+        state,
+        enableDismissFromStartToEnd = enabled,
+        enableDismissFromEndToStart = enabled,
+        backgroundContent = {
+            val toEnd = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+            val (color, icon, label) = if (toEnd) {
+                Triple(MaterialTheme.colorScheme.primaryContainer, Icons.Outlined.DoneAll, if (item.isRead) "Unread" else "Read")
+            } else {
+                Triple(MaterialTheme.colorScheme.surfaceContainerHighest, if (item.isArchived) Icons.Outlined.Unarchive else Icons.Outlined.Archive, if (item.isArchived) "Unarchive" else "Archive")
+            }
+            Row(
+                Modifier.fillMaxSize().background(color).padding(horizontal = 24.dp),
+                horizontalArrangement = if (toEnd) Arrangement.Start else Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(icon, null)
+                Spacer(Modifier.width(8.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge)
+            }
+        },
+    ) {
+        Box(Modifier.background(MaterialTheme.colorScheme.background)) { content() }
     }
 }
 

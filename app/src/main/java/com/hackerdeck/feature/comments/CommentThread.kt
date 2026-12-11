@@ -48,12 +48,16 @@ import com.hackerdeck.core.designsystem.rememberHtmlParser
 private const val MAX_INDENT_DEPTH = 5
 private val IndentStep = 14.dp
 
+/** One hue per nesting level, so it's clear which reply belongs to which thread. Muted so text stays the focus. */
+private val ThreadHues = listOf(0xFFF97316, 0xFF3B82F6, 0xFF22C55E, 0xFFA855F7, 0xFFEAB308, 0xFFEC4899)
+    .map { androidx.compose.ui.graphics.Color(it).copy(alpha = 0.55f) }
+
 /** Thread lines for each ancestor level; indentation caps at [MAX_INDENT_DEPTH] so deep replies stay readable. */
-private fun Modifier.threadLines(depth: Int, color: androidx.compose.ui.graphics.Color) = drawBehind {
+private fun Modifier.threadLines(depth: Int) = drawBehind {
     val levels = minOf(depth, MAX_INDENT_DEPTH)
     for (i in 0 until levels) {
         val x = 20.dp.toPx() + i * IndentStep.toPx()
-        drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.5.dp.toPx())
+        drawLine(ThreadHues[i % ThreadHues.size], Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
     }
 }
 
@@ -66,13 +70,12 @@ fun CommentItem(row: CommentRow.Comment, opAuthor: String?, onToggle: () -> Unit
     val parser = rememberHtmlParser { context.openWeb(it) }
     val blocks = remember(node.html, parser) { parser.parse(node.html) }
     val indent = 20.dp + IndentStep * minOf(row.depth, MAX_INDENT_DEPTH)
-    val lineColor = MaterialTheme.colorScheme.outlineVariant
     val link = hnItemUrl(node.id)
     val reduced = LocalSettings.current.reducedMotion
 
     Box(
         Modifier.fillMaxWidth()
-            .threadLines(row.depth, lineColor)
+            .threadLines(row.depth)
             .combinedClickable(
                 onClick = onToggle, onClickLabel = if (row.collapsed) "Expand thread" else "Collapse thread",
                 onLongClick = { menu = true }, onLongClickLabel = "Comment actions",
@@ -125,8 +128,7 @@ fun CommentMoreRow(row: CommentRow.More, onLoad: () -> Unit) {
     // The root list pages in automatically as it scrolls into view; replies wait for a tap.
     if (row.isRoot && !row.loading && !row.failed) LaunchedEffect(row.remaining) { onLoad() }
     val indent = 20.dp + IndentStep * minOf(row.depth, MAX_INDENT_DEPTH)
-    val lineColor = MaterialTheme.colorScheme.outlineVariant
-    Row(Modifier.fillMaxWidth().threadLines(row.depth, lineColor).padding(start = indent - 12.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().threadLines(row.depth).padding(start = indent - 12.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
         when {
             row.loading -> Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)

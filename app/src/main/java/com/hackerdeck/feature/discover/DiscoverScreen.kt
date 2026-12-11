@@ -1,5 +1,12 @@
 package com.hackerdeck.feature.discover
 
+import androidx.compose.runtime.remember
+import kotlin.math.roundToInt
+import com.hackerdeck.core.designsystem.LocalSettings
+import com.hackerdeck.core.designsystem.ConfettiBurst
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -230,6 +237,13 @@ private fun CaughtUp(feed: Feed, onRefresh: () -> Unit, onSelectFeed: (Feed) -> 
 
 @Composable
 private fun DailyDeckComplete(daily: DailyDeckStatus, onContinue: () -> Unit, onOpenLibrary: () -> Unit) {
+    val reduced = LocalSettings.current.reducedMotion
+    val haptics = rememberHaptics()
+    val countUp = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(Unit) { haptics.confirm(); countUp.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
+    fun counted(n: Int) = "${(n * countUp.value).roundToInt()}"
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    if (!reduced) ConfettiBurst()
     Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("TODAY'S DECK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
@@ -237,9 +251,9 @@ private fun DailyDeckComplete(daily: DailyDeckStatus, onContinue: () -> Unit, on
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(28.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
-            Stat("${daily.savedToday}", "saved")
-            Stat("${daily.skippedToday}", "skipped")
-            Stat("${daily.swipedToday}", "seen")
+            Stat(counted(daily.savedToday), "saved")
+            Stat(counted(daily.skippedToday), "skipped")
+            Stat(counted(daily.swipedToday), "seen")
         }
         Spacer(Modifier.height(28.dp))
         Text(
@@ -251,6 +265,7 @@ private fun DailyDeckComplete(daily: DailyDeckStatus, onContinue: () -> Unit, on
         Button(onClick = onOpenLibrary) { Text("Read what you saved") }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onContinue) { Text("Keep discovering today") }
+    }
     }
 }
 

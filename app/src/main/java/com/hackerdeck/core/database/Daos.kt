@@ -55,6 +55,7 @@ interface LibraryDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(saved: SavedStoryEntity)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(saved: List<SavedStoryEntity>)
     @Query("DELETE FROM saved_stories WHERE storyId IN (:ids)") suspend fun delete(ids: List<Long>)
+    @Query("SELECT * FROM saved_stories WHERE storyId IN (:ids)") suspend fun byIds(ids: List<Long>): List<SavedStoryEntity>
     @Query("SELECT EXISTS(SELECT 1 FROM saved_stories WHERE storyId = :id)") suspend fun isSaved(id: Long): Boolean
     @Query("SELECT * FROM saved_stories WHERE storyId = :id") fun observe(id: Long): Flow<SavedStoryEntity?>
     @Query("SELECT storyId FROM saved_stories") suspend fun savedIds(): List<Long>
@@ -109,6 +110,7 @@ interface CollectionDao {
     @Query("SELECT * FROM collections") suspend fun all(): List<CollectionEntity>
     @Query("SELECT * FROM collections WHERE id = :id") fun observe(id: Long): Flow<CollectionEntity?>
     @Query("SELECT * FROM collection_stories") suspend fun allRefs(): List<CollectionStoryCrossRef>
+    @Query("SELECT * FROM collection_stories WHERE storyId IN (:ids)") suspend fun refsFor(ids: List<Long>): List<CollectionStoryCrossRef>
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(c: CollectionEntity): Long
     @Query("SELECT id FROM collections WHERE name = :name COLLATE NOCASE") suspend fun idByName(name: String): Long?
     @Query("UPDATE collections SET name = :name WHERE id = :id") suspend fun rename(id: Long, name: String)

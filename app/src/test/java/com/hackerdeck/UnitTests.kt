@@ -15,6 +15,7 @@ import com.hackerdeck.data.repository.InvalidBackupException
 import com.hackerdeck.domain.model.DailyDeckStatus
 import com.hackerdeck.domain.model.dailyHistory
 import com.hackerdeck.domain.model.dayBounds
+import com.hackerdeck.domain.model.swipeStreak
 import com.hackerdeck.domain.model.unseenIds
 import com.hackerdeck.feature.comments.CommentRow
 import com.hackerdeck.feature.comments.CommentTree
@@ -221,5 +222,19 @@ class ReminderTest {
         assertEquals(java.time.Duration.ofMinutes(30), com.hackerdeck.core.common.Reminder.delayUntil(11, now))
         assertEquals(java.time.Duration.ofHours(23).plusMinutes(30), com.hackerdeck.core.common.Reminder.delayUntil(10, now))
         assertEquals(java.time.Duration.ofDays(1), com.hackerdeck.core.common.Reminder.delayUntil(10, now.withMinute(0)))
+    }
+}
+
+class StreakTest {
+    @Test fun streakCountsConsecutiveDays() {
+        val zone = ZoneId.of("UTC")
+        val today = LocalDate.of(2026, 3, 10)
+        fun at(d: LocalDate) = d.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        val f = ::swipeStreak
+        assertEquals(0, f(emptyList(), today, zone))
+        assertEquals(3, f(listOf(at(today), at(today.minusDays(1)), at(today.minusDays(2)), at(today.minusDays(4))), today, zone))
+        // Nothing yet today: yesterday's streak still stands.
+        assertEquals(2, f(listOf(at(today.minusDays(1)), at(today.minusDays(2))), today, zone))
+        assertEquals(0, f(listOf(at(today.minusDays(2))), today, zone))
     }
 }

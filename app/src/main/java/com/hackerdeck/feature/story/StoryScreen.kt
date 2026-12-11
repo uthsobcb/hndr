@@ -1,5 +1,20 @@
 package com.hackerdeck.feature.story
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
+import com.hackerdeck.core.designsystem.toast
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,7 +90,7 @@ import com.hackerdeck.feature.comments.CommentRow
 import com.hackerdeck.feature.discover.storyKind
 
 @Composable
-fun StoryScreen(onBack: () -> Unit, onOpenReader: (Long) -> Unit, viewModel: StoryViewModel = hiltViewModel()) {
+fun StoryScreen(snackbar: SnackbarHostState, onBack: () -> Unit, onOpenReader: (Long) -> Unit, viewModel: StoryViewModel = hiltViewModel()) {
     val story by viewModel.story.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val metadata by viewModel.metadata.collectAsStateWithLifecycle()
@@ -90,15 +105,23 @@ fun StoryScreen(onBack: () -> Unit, onOpenReader: (Long) -> Unit, viewModel: Sto
     val haptics = rememberHaptics()
     var menu by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val scrolledPastHeader by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
     LaunchedEffect(viewModel) {
-        viewModel.events.collect { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show() }
+        viewModel.events.collect { launch { snackbar.toast(it) } }
     }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Spacer(Modifier.weight(1f))
+            // The title joins the bar once the header has scrolled away, so you always know which story you're in.
+            Box(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                androidx.compose.animation.AnimatedVisibility(visible = scrolledPastHeader && story != null, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
+                    Text(story?.title.orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             story?.let { s ->
                 BookmarkButton(saved != null, onToggle = { if (saved == null) haptics.confirm() else haptics.tick(); viewModel.toggleSaved() })
                 IconButton(onClick = { context.shareText("${s.title}\n${s.url ?: hnItemUrl(s.id)}", s.title) }) { Icon(Icons.Outlined.Share, "Share story") }
@@ -126,7 +149,10 @@ fun StoryScreen(onBack: () -> Unit, onOpenReader: (Long) -> Unit, viewModel: Sto
             s == null -> Column(Modifier.padding(24.dp)) { LoadingSkeleton(lines = 2, lineHeight = 26.dp); Spacer(Modifier.height(24.dp)); LoadingSkeleton(lines = 5) }
             else -> {
                 val rows = remember(tree) { tree?.rows().orEmpty() }
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+                // List indices of top-level comments (two header items come first).
+                val roots = remember(rows) { rows.mapIndexedNotNull { i, r -> (i + 2).takeIf { r is CommentRow.Comment && r.depth == 0 } } }
+                Box(Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 96.dp)) {
                     item(key = "header") {
                         StoryHeader(
                             s, metadata?.description, metadata?.imageUrl?.takeIf { settings?.showThumbnails != false }, metadata?.faviconUrl,
@@ -157,6 +183,18 @@ fun StoryScreen(onBack: () -> Unit, onOpenReader: (Long) -> Unit, viewModel: Sto
                             }
                         }
                     }
+                }
+                if (roots.size > 1) {
+                    SmallFloatingActionButton(
+                        onClick = {
+                            haptics.tick()
+                            val next = roots.firstOrNull { it > listState.firstVisibleItemIndex } ?: roots.first()
+                            scope.launch { listState.animateScrollToItem(next) }
+                        },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).semantics { contentDescription = "Jump to next top-level comment" },
+                    ) { Icon(Icons.Outlined.KeyboardArrowDown, null) }
+                }
                 }
             }
         }
