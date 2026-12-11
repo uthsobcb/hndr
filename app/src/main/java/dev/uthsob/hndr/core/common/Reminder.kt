@@ -1,4 +1,4 @@
-package com.hackerdeck.core.common
+package dev.uthsob.hndr.core.common
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -16,8 +16,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import com.hackerdeck.MainActivity
-import com.hackerdeck.R
+import dev.uthsob.hndr.MainActivity
+import dev.uthsob.hndr.R
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit

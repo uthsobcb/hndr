@@ -1,4 +1,4 @@
-package com.hackerdeck.core.common
+package dev.uthsob.hndr.core.common
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData

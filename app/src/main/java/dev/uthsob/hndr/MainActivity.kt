@@ -1,4 +1,4 @@
-package com.hackerdeck
+package dev.uthsob.hndr
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,11 +14,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.activity.viewModels
-import com.hackerdeck.app.navigation.HackerDeckNavHost
-import com.hackerdeck.core.designsystem.HackerDeckTheme
-import com.hackerdeck.core.designsystem.isDarkTheme
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.domain.model.Settings
+import dev.uthsob.hndr.app.navigation.HackerDeckNavHost
+import dev.uthsob.hndr.core.designsystem.HackerDeckTheme
+import dev.uthsob.hndr.core.designsystem.isDarkTheme
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.domain.model.Settings
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted

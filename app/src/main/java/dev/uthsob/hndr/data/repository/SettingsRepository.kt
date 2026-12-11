@@ -1,10 +1,10 @@
-package com.hackerdeck.data.repository
+package dev.uthsob.hndr.data.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.hackerdeck.domain.model.Settings
+import dev.uthsob.hndr.domain.model.Settings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map

@@ -1,6 +1,6 @@
-package com.hackerdeck.data.metadata
+package dev.uthsob.hndr.data.metadata
 
-import com.hackerdeck.core.common.isWebUrl
+import dev.uthsob.hndr.core.common.isWebUrl
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.safety.Safelist

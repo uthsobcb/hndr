@@ -1,4 +1,4 @@
-package com.hackerdeck.data.remote
+package dev.uthsob.hndr.data.remote
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement

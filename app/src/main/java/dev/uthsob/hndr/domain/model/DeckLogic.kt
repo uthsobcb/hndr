@@ -1,6 +1,6 @@
-package com.hackerdeck.domain.model
+package dev.uthsob.hndr.domain.model
 
-import com.hackerdeck.core.database.SwipeEvent
+import dev.uthsob.hndr.core.database.SwipeEvent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

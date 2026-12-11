@@ -1,24 +1,24 @@
-package com.hackerdeck
+package dev.uthsob.hndr
 
-import com.hackerdeck.core.database.SwipeEvent
-import com.hackerdeck.core.network.AddressGuard
-import com.hackerdeck.data.mapper.toStoryEntity
-import com.hackerdeck.data.metadata.ArticleExtractor
-import com.hackerdeck.data.metadata.MetadataParser
-import com.hackerdeck.data.remote.HnItemDto
-import com.hackerdeck.data.remote.hnJson
-import com.hackerdeck.data.repository.Backup
-import com.hackerdeck.data.repository.BackupCodec
-import com.hackerdeck.data.repository.BackupCollection
-import com.hackerdeck.data.repository.BackupStory
-import com.hackerdeck.data.repository.InvalidBackupException
-import com.hackerdeck.domain.model.DailyDeckStatus
-import com.hackerdeck.domain.model.dailyHistory
-import com.hackerdeck.domain.model.dayBounds
-import com.hackerdeck.domain.model.swipeStreak
-import com.hackerdeck.domain.model.unseenIds
-import com.hackerdeck.feature.comments.CommentRow
-import com.hackerdeck.feature.comments.CommentTree
+import dev.uthsob.hndr.core.database.SwipeEvent
+import dev.uthsob.hndr.core.network.AddressGuard
+import dev.uthsob.hndr.data.mapper.toStoryEntity
+import dev.uthsob.hndr.data.metadata.ArticleExtractor
+import dev.uthsob.hndr.data.metadata.MetadataParser
+import dev.uthsob.hndr.data.remote.HnItemDto
+import dev.uthsob.hndr.data.remote.hnJson
+import dev.uthsob.hndr.data.repository.Backup
+import dev.uthsob.hndr.data.repository.BackupCodec
+import dev.uthsob.hndr.data.repository.BackupCollection
+import dev.uthsob.hndr.data.repository.BackupStory
+import dev.uthsob.hndr.data.repository.InvalidBackupException
+import dev.uthsob.hndr.domain.model.DailyDeckStatus
+import dev.uthsob.hndr.domain.model.dailyHistory
+import dev.uthsob.hndr.domain.model.dayBounds
+import dev.uthsob.hndr.domain.model.swipeStreak
+import dev.uthsob.hndr.domain.model.unseenIds
+import dev.uthsob.hndr.feature.comments.CommentRow
+import dev.uthsob.hndr.feature.comments.CommentTree
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -219,9 +219,9 @@ class CommentTreeTest {
 class ReminderTest {
     @Test fun delayUntilNextHour() {
         val now = java.time.LocalDateTime.of(2026, 1, 1, 10, 30)
-        assertEquals(java.time.Duration.ofMinutes(30), com.hackerdeck.core.common.Reminder.delayUntil(11, now))
-        assertEquals(java.time.Duration.ofHours(23).plusMinutes(30), com.hackerdeck.core.common.Reminder.delayUntil(10, now))
-        assertEquals(java.time.Duration.ofDays(1), com.hackerdeck.core.common.Reminder.delayUntil(10, now.withMinute(0)))
+        assertEquals(java.time.Duration.ofMinutes(30), dev.uthsob.hndr.core.common.Reminder.delayUntil(11, now))
+        assertEquals(java.time.Duration.ofHours(23).plusMinutes(30), dev.uthsob.hndr.core.common.Reminder.delayUntil(10, now))
+        assertEquals(java.time.Duration.ofDays(1), dev.uthsob.hndr.core.common.Reminder.delayUntil(10, now.withMinute(0)))
     }
 }
 

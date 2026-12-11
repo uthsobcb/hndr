@@ -1,9 +1,9 @@
-package com.hackerdeck.feature.discover
+package dev.uthsob.hndr.feature.discover
 
 import androidx.compose.runtime.remember
 import kotlin.math.roundToInt
-import com.hackerdeck.core.designsystem.LocalSettings
-import com.hackerdeck.core.designsystem.ConfettiBurst
+import dev.uthsob.hndr.core.designsystem.LocalSettings
+import dev.uthsob.hndr.core.designsystem.ConfettiBurst
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
@@ -57,16 +57,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.hackerdeck.core.designsystem.EmptyState
-import com.hackerdeck.core.designsystem.ErrorState
-import com.hackerdeck.core.designsystem.LoadingSkeleton
-import com.hackerdeck.core.designsystem.OfflineBanner
-import com.hackerdeck.core.designsystem.rememberHaptics
-import com.hackerdeck.core.designsystem.toast
-import com.hackerdeck.core.database.StoryEntity
-import com.hackerdeck.domain.model.DailyDeckStatus
-import com.hackerdeck.domain.model.Feed
-import com.hackerdeck.domain.model.SwipeDirection
+import dev.uthsob.hndr.core.designsystem.EmptyState
+import dev.uthsob.hndr.core.designsystem.ErrorState
+import dev.uthsob.hndr.core.designsystem.LoadingSkeleton
+import dev.uthsob.hndr.core.designsystem.OfflineBanner
+import dev.uthsob.hndr.core.designsystem.rememberHaptics
+import dev.uthsob.hndr.core.designsystem.toast
+import dev.uthsob.hndr.core.database.StoryEntity
+import dev.uthsob.hndr.domain.model.DailyDeckStatus
+import dev.uthsob.hndr.domain.model.Feed
+import dev.uthsob.hndr.domain.model.SwipeDirection
 import kotlinx.coroutines.launch
 
 @Composable

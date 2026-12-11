@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.hackerdeck"
+    namespace = "dev.uthsob.hndr"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.hackerdeck"
+        applicationId = "dev.uthsob.hndr"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

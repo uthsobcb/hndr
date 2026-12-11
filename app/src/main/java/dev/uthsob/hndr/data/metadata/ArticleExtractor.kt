@@ -1,4 +1,4 @@
-package com.hackerdeck.data.metadata
+package dev.uthsob.hndr.data.metadata
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element

@@ -1,11 +1,11 @@
-package com.hackerdeck
+package dev.uthsob.hndr
 
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
-import com.hackerdeck.app.di.ExternalClient
+import dev.uthsob.hndr.app.di.ExternalClient
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
 import javax.inject.Inject

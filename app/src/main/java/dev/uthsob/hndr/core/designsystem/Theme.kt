@@ -1,4 +1,4 @@
-package com.hackerdeck.core.designsystem
+package dev.uthsob.hndr.core.designsystem
 
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -22,8 +22,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hackerdeck.domain.model.Settings
-import com.hackerdeck.domain.model.ThemeMode
+import dev.uthsob.hndr.domain.model.Settings
+import dev.uthsob.hndr.domain.model.ThemeMode
 
 /** Brand colors. Orange is used for fills and icons; text links use [HackerDeckColors.link] for contrast. */
 object Brand {

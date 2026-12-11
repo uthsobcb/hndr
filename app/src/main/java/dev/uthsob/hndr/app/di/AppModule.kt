@@ -1,14 +1,14 @@
-package com.hackerdeck.app.di
+package dev.uthsob.hndr.app.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
-import com.hackerdeck.core.database.HackerDeckDatabase
-import com.hackerdeck.core.network.externalContentClient
-import com.hackerdeck.data.remote.HnApi
-import com.hackerdeck.data.remote.hnJson
+import dev.uthsob.hndr.core.database.HackerDeckDatabase
+import dev.uthsob.hndr.core.network.externalContentClient
+import dev.uthsob.hndr.data.remote.HnApi
+import dev.uthsob.hndr.data.remote.hnJson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -1,6 +1,6 @@
-package com.hackerdeck.feature.activity
+package dev.uthsob.hndr.feature.activity
 
-import com.hackerdeck.domain.model.swipeStreak
+import dev.uthsob.hndr.domain.model.swipeStreak
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,16 +39,16 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.Lifecycle
-import com.hackerdeck.core.common.relativeTime
-import com.hackerdeck.core.database.DomainCount
-import com.hackerdeck.core.database.RecentlyViewed
-import com.hackerdeck.core.designsystem.AppTopBar
-import com.hackerdeck.core.designsystem.LocalHackerDeckColors
-import com.hackerdeck.core.designsystem.SectionLabel
-import com.hackerdeck.data.repository.LibraryRepository
-import com.hackerdeck.domain.model.DayActivity
-import com.hackerdeck.domain.model.dailyHistory
-import com.hackerdeck.domain.model.dayBounds
+import dev.uthsob.hndr.core.common.relativeTime
+import dev.uthsob.hndr.core.database.DomainCount
+import dev.uthsob.hndr.core.database.RecentlyViewed
+import dev.uthsob.hndr.core.designsystem.AppTopBar
+import dev.uthsob.hndr.core.designsystem.LocalHackerDeckColors
+import dev.uthsob.hndr.core.designsystem.SectionLabel
+import dev.uthsob.hndr.data.repository.LibraryRepository
+import dev.uthsob.hndr.domain.model.DayActivity
+import dev.uthsob.hndr.domain.model.dailyHistory
+import dev.uthsob.hndr.domain.model.dayBounds
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

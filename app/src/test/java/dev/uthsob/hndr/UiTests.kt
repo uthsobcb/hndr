@@ -1,4 +1,4 @@
-package com.hackerdeck
+package dev.uthsob.hndr
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -17,16 +17,16 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.hackerdeck.core.designsystem.HackerDeckTheme
-import com.hackerdeck.core.network.ConnectivityMonitor
-import com.hackerdeck.data.remote.HnItemDto
-import com.hackerdeck.domain.model.Settings
-import com.hackerdeck.domain.model.ThemeMode
-import com.hackerdeck.feature.comments.CommentItem
-import com.hackerdeck.feature.comments.CommentRow
-import com.hackerdeck.feature.comments.CommentTree
-import com.hackerdeck.feature.discover.DiscoverScreen
-import com.hackerdeck.feature.discover.DiscoverViewModel
+import dev.uthsob.hndr.core.designsystem.HackerDeckTheme
+import dev.uthsob.hndr.core.network.ConnectivityMonitor
+import dev.uthsob.hndr.data.remote.HnItemDto
+import dev.uthsob.hndr.domain.model.Settings
+import dev.uthsob.hndr.domain.model.ThemeMode
+import dev.uthsob.hndr.feature.comments.CommentItem
+import dev.uthsob.hndr.feature.comments.CommentRow
+import dev.uthsob.hndr.feature.comments.CommentTree
+import dev.uthsob.hndr.feature.discover.DiscoverScreen
+import dev.uthsob.hndr.feature.discover.DiscoverViewModel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.After
@@ -127,7 +127,7 @@ class DiscoverUiTest {
         val vm = launch(1, 2)
         rule.onNodeWithContentDescription("Skip").performClick()
         waitFor { 1L in excluded() }
-        vm.selectFeed(com.hackerdeck.domain.model.Feed.BEST)
+        vm.selectFeed(dev.uthsob.hndr.domain.model.Feed.BEST)
         rule.awaitCondition { rule.onAllNodesWithText("Headline 4").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Headline 1").assertCountEquals(0)
     }
@@ -157,7 +157,7 @@ class DiscoverUiTest {
         rule.onNodeWithContentDescription("Save").performClick()
         waitFor { isSaved(1) }
         // A fresh repository over the same database, as after a process restart.
-        val again = com.hackerdeck.data.repository.LibraryRepository(g.db)
+        val again = dev.uthsob.hndr.data.repository.LibraryRepository(g.db)
         assertEquals(1, runBlocking { again.totalCount().first() })
     }
 }

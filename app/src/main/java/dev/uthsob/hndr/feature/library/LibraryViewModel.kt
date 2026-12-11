@@ -1,14 +1,14 @@
-package com.hackerdeck.feature.library
+package dev.uthsob.hndr.feature.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hackerdeck.core.database.LibraryItem
-import com.hackerdeck.data.repository.DuplicateCollectionException
-import com.hackerdeck.data.repository.LibraryRepository
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.data.repository.StoryRepository
-import com.hackerdeck.domain.model.LibraryFilter
-import com.hackerdeck.domain.model.LibrarySort
+import dev.uthsob.hndr.core.database.LibraryItem
+import dev.uthsob.hndr.data.repository.DuplicateCollectionException
+import dev.uthsob.hndr.data.repository.LibraryRepository
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.data.repository.StoryRepository
+import dev.uthsob.hndr.domain.model.LibraryFilter
+import dev.uthsob.hndr.domain.model.LibrarySort
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview

@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.reader
+package dev.uthsob.hndr.feature.reader
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,18 +49,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.hackerdeck.app.navigation.ReaderRoute
-import com.hackerdeck.core.common.HtmlBlock
-import com.hackerdeck.core.common.openWeb
-import com.hackerdeck.core.common.readingMinutes
-import com.hackerdeck.core.designsystem.HtmlContent
-import com.hackerdeck.core.designsystem.LoadingSkeleton
-import com.hackerdeck.core.designsystem.rememberHtmlParser
-import com.hackerdeck.data.metadata.ExtractedArticle
-import com.hackerdeck.data.repository.LibraryRepository
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.data.repository.StoryRepository
-import com.hackerdeck.domain.model.ReaderAppearance
+import dev.uthsob.hndr.app.navigation.ReaderRoute
+import dev.uthsob.hndr.core.common.HtmlBlock
+import dev.uthsob.hndr.core.common.openWeb
+import dev.uthsob.hndr.core.common.readingMinutes
+import dev.uthsob.hndr.core.designsystem.HtmlContent
+import dev.uthsob.hndr.core.designsystem.LoadingSkeleton
+import dev.uthsob.hndr.core.designsystem.rememberHtmlParser
+import dev.uthsob.hndr.data.metadata.ExtractedArticle
+import dev.uthsob.hndr.data.repository.LibraryRepository
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.data.repository.StoryRepository
+import dev.uthsob.hndr.domain.model.ReaderAppearance
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

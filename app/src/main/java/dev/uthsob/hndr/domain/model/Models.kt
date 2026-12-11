@@ -1,4 +1,4 @@
-package com.hackerdeck.domain.model
+package dev.uthsob.hndr.domain.model
 
 import kotlinx.serialization.Serializable
 

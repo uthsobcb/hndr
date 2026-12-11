@@ -1,16 +1,16 @@
-package com.hackerdeck.data.repository
+package dev.uthsob.hndr.data.repository
 
 import androidx.room.withTransaction
-import com.hackerdeck.core.common.domainOf
-import com.hackerdeck.core.database.CollectionEntity
-import com.hackerdeck.core.database.CollectionStoryCrossRef
-import com.hackerdeck.core.database.DailyDeckEntity
-import com.hackerdeck.core.database.HackerDeckDatabase
-import com.hackerdeck.core.database.ReadingHistoryEntity
-import com.hackerdeck.core.database.SavedStoryEntity
-import com.hackerdeck.core.database.StoryEntity
-import com.hackerdeck.domain.model.LibraryFilter
-import com.hackerdeck.domain.model.LibrarySort
+import dev.uthsob.hndr.core.common.domainOf
+import dev.uthsob.hndr.core.database.CollectionEntity
+import dev.uthsob.hndr.core.database.CollectionStoryCrossRef
+import dev.uthsob.hndr.core.database.DailyDeckEntity
+import dev.uthsob.hndr.core.database.HackerDeckDatabase
+import dev.uthsob.hndr.core.database.ReadingHistoryEntity
+import dev.uthsob.hndr.core.database.SavedStoryEntity
+import dev.uthsob.hndr.core.database.StoryEntity
+import dev.uthsob.hndr.domain.model.LibraryFilter
+import dev.uthsob.hndr.domain.model.LibrarySort
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -110,7 +110,7 @@ class LibraryRepository @Inject constructor(private val db: HackerDeckDatabase) 
     }
 
     suspend fun exportLinks(): String = library.allSaved().joinToString("\n") {
-        "${it.story.title}\n${it.story.url ?: com.hackerdeck.core.common.hnItemUrl(it.story.id)}\n"
+        "${it.story.title}\n${it.story.url ?: dev.uthsob.hndr.core.common.hnItemUrl(it.story.id)}\n"
     }
 
     /** Merges a validated backup. Existing stories/bookmarks are kept; nothing is deleted. Returns stories added. */

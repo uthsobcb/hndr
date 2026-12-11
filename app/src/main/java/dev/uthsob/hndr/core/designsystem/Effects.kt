@@ -1,4 +1,4 @@
-package com.hackerdeck.core.designsystem
+package dev.uthsob.hndr.core.designsystem
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing

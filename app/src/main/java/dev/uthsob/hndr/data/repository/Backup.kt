@@ -1,6 +1,6 @@
-package com.hackerdeck.data.repository
+package dev.uthsob.hndr.data.repository
 
-import com.hackerdeck.core.common.isWebUrl
+import dev.uthsob.hndr.core.common.isWebUrl
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 

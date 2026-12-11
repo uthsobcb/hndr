@@ -1,4 +1,4 @@
-package com.hackerdeck.core.database
+package dev.uthsob.hndr.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase

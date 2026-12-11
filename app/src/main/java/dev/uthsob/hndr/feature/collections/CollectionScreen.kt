@@ -1,6 +1,6 @@
-package com.hackerdeck.feature.collections
+package dev.uthsob.hndr.feature.collections
 
-import com.hackerdeck.core.designsystem.toast
+import dev.uthsob.hndr.core.designsystem.toast
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,14 +33,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.hackerdeck.app.navigation.CollectionRoute
-import com.hackerdeck.core.designsystem.AppTopBar
-import com.hackerdeck.core.designsystem.ConfirmationDialog
-import com.hackerdeck.core.designsystem.EmptyState
-import com.hackerdeck.data.repository.DuplicateCollectionException
-import com.hackerdeck.data.repository.LibraryRepository
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.feature.library.LibraryRow
+import dev.uthsob.hndr.app.navigation.CollectionRoute
+import dev.uthsob.hndr.core.designsystem.AppTopBar
+import dev.uthsob.hndr.core.designsystem.ConfirmationDialog
+import dev.uthsob.hndr.core.designsystem.EmptyState
+import dev.uthsob.hndr.data.repository.DuplicateCollectionException
+import dev.uthsob.hndr.data.repository.LibraryRepository
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.feature.library.LibraryRow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted

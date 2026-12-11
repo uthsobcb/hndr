@@ -5,7 +5,7 @@ ViewModels (`collectAsStateWithLifecycle`), and ViewModels call repositories. Ro
 truth for everything the user owns.
 
 ```
-com.hackerdeck
+dev.uthsob.hndr
 ├── app/di, app/navigation   Hilt module, NavHost + bottom bar (type-safe @Serializable routes)
 ├── core/database            Room entities, DAOs, database (schema exported to app/schemas)
 ├── core/network             SSRF-guarded OkHttp for third-party hosts, connectivity monitor

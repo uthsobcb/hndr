@@ -1,4 +1,4 @@
-package com.hackerdeck.core.database
+package dev.uthsob.hndr.core.database
 
 import androidx.room.Dao
 import androidx.room.Insert

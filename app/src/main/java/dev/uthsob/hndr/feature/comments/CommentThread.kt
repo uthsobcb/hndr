@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.comments
+package dev.uthsob.hndr.feature.comments
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -36,14 +36,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.hackerdeck.core.common.copyToClipboard
-import com.hackerdeck.core.common.hnItemUrl
-import com.hackerdeck.core.common.openWeb
-import com.hackerdeck.core.common.relativeTime
-import com.hackerdeck.core.common.shareText
-import com.hackerdeck.core.designsystem.HtmlContent
-import com.hackerdeck.core.designsystem.LocalSettings
-import com.hackerdeck.core.designsystem.rememberHtmlParser
+import dev.uthsob.hndr.core.common.copyToClipboard
+import dev.uthsob.hndr.core.common.hnItemUrl
+import dev.uthsob.hndr.core.common.openWeb
+import dev.uthsob.hndr.core.common.relativeTime
+import dev.uthsob.hndr.core.common.shareText
+import dev.uthsob.hndr.core.designsystem.HtmlContent
+import dev.uthsob.hndr.core.designsystem.LocalSettings
+import dev.uthsob.hndr.core.designsystem.rememberHtmlParser
 
 private const val MAX_INDENT_DEPTH = 5
 private val IndentStep = 14.dp

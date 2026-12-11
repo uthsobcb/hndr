@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.story
+package dev.uthsob.hndr.feature.story
 
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -9,7 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
-import com.hackerdeck.core.designsystem.toast
+import dev.uthsob.hndr.core.designsystem.toast
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,30 +64,30 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.SubcomposeAsyncImage
-import com.hackerdeck.core.common.copyToClipboard
-import com.hackerdeck.core.common.hnItemUrl
-import com.hackerdeck.core.common.hnUserUrl
-import com.hackerdeck.core.common.longDateTime
-import com.hackerdeck.core.common.openWeb
-import com.hackerdeck.core.common.shareText
-import com.hackerdeck.core.common.shortDate
-import com.hackerdeck.core.database.StoryEntity
-import com.hackerdeck.core.designsystem.BookmarkButton
-import com.hackerdeck.core.designsystem.DomainIdentity
-import com.hackerdeck.core.designsystem.EmptyState
-import com.hackerdeck.core.designsystem.HtmlContent
-import com.hackerdeck.core.designsystem.LoadingSkeleton
-import com.hackerdeck.core.designsystem.OfflineBanner
-import com.hackerdeck.core.designsystem.Pill
-import com.hackerdeck.core.designsystem.SectionLabel
-import com.hackerdeck.core.designsystem.StoryMetadataRow
-import com.hackerdeck.core.designsystem.rememberHaptics
-import com.hackerdeck.core.designsystem.rememberHtmlParser
-import com.hackerdeck.feature.collections.CollectionPickerDialog
-import com.hackerdeck.feature.comments.CommentItem
-import com.hackerdeck.feature.comments.CommentMoreRow
-import com.hackerdeck.feature.comments.CommentRow
-import com.hackerdeck.feature.discover.storyKind
+import dev.uthsob.hndr.core.common.copyToClipboard
+import dev.uthsob.hndr.core.common.hnItemUrl
+import dev.uthsob.hndr.core.common.hnUserUrl
+import dev.uthsob.hndr.core.common.longDateTime
+import dev.uthsob.hndr.core.common.openWeb
+import dev.uthsob.hndr.core.common.shareText
+import dev.uthsob.hndr.core.common.shortDate
+import dev.uthsob.hndr.core.database.StoryEntity
+import dev.uthsob.hndr.core.designsystem.BookmarkButton
+import dev.uthsob.hndr.core.designsystem.DomainIdentity
+import dev.uthsob.hndr.core.designsystem.EmptyState
+import dev.uthsob.hndr.core.designsystem.HtmlContent
+import dev.uthsob.hndr.core.designsystem.LoadingSkeleton
+import dev.uthsob.hndr.core.designsystem.OfflineBanner
+import dev.uthsob.hndr.core.designsystem.Pill
+import dev.uthsob.hndr.core.designsystem.SectionLabel
+import dev.uthsob.hndr.core.designsystem.StoryMetadataRow
+import dev.uthsob.hndr.core.designsystem.rememberHaptics
+import dev.uthsob.hndr.core.designsystem.rememberHtmlParser
+import dev.uthsob.hndr.feature.collections.CollectionPickerDialog
+import dev.uthsob.hndr.feature.comments.CommentItem
+import dev.uthsob.hndr.feature.comments.CommentMoreRow
+import dev.uthsob.hndr.feature.comments.CommentRow
+import dev.uthsob.hndr.feature.discover.storyKind
 
 @Composable
 fun StoryScreen(snackbar: SnackbarHostState, onBack: () -> Unit, onOpenReader: (Long) -> Unit, viewModel: StoryViewModel = hiltViewModel()) {

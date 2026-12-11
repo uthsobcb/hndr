@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.settings
+package dev.uthsob.hndr.feature.settings
 
 import android.Manifest
 import android.os.Build
@@ -43,20 +43,20 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.hackerdeck.BuildConfig
-import com.hackerdeck.core.common.openWeb
-import com.hackerdeck.core.designsystem.AppTopBar
-import com.hackerdeck.core.designsystem.ConfirmationDialog
-import com.hackerdeck.core.designsystem.SectionLabel
-import com.hackerdeck.core.designsystem.toast
+import dev.uthsob.hndr.BuildConfig
+import dev.uthsob.hndr.core.common.openWeb
+import dev.uthsob.hndr.core.designsystem.AppTopBar
+import dev.uthsob.hndr.core.designsystem.ConfirmationDialog
+import dev.uthsob.hndr.core.designsystem.SectionLabel
+import dev.uthsob.hndr.core.designsystem.toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.hackerdeck.domain.model.Feed
-import com.hackerdeck.domain.model.ReaderAppearance
-import com.hackerdeck.domain.model.SwipeSensitivity
-import com.hackerdeck.domain.model.ThemeMode
+import dev.uthsob.hndr.domain.model.Feed
+import dev.uthsob.hndr.domain.model.ReaderAppearance
+import dev.uthsob.hndr.domain.model.SwipeSensitivity
+import dev.uthsob.hndr.domain.model.ThemeMode
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 

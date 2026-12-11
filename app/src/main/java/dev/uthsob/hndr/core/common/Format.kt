@@ -1,4 +1,4 @@
-package com.hackerdeck.core.common
+package dev.uthsob.hndr.core.common
 
 import java.net.URI
 import java.time.Instant

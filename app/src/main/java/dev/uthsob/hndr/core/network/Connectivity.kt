@@ -1,4 +1,4 @@
-package com.hackerdeck.core.network
+package dev.uthsob.hndr.core.network
 
 import android.content.Context
 import android.net.ConnectivityManager

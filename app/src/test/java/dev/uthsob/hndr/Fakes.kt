@@ -1,16 +1,16 @@
-package com.hackerdeck
+package dev.uthsob.hndr
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.hackerdeck.core.database.HackerDeckDatabase
-import com.hackerdeck.data.remote.HnApi
-import com.hackerdeck.data.remote.HnItemDto
-import com.hackerdeck.data.remote.hnJson
-import com.hackerdeck.data.repository.LibraryRepository
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.data.repository.StoryRepository
+import dev.uthsob.hndr.core.database.HackerDeckDatabase
+import dev.uthsob.hndr.data.remote.HnApi
+import dev.uthsob.hndr.data.remote.HnItemDto
+import dev.uthsob.hndr.data.remote.hnJson
+import dev.uthsob.hndr.data.repository.LibraryRepository
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.data.repository.StoryRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

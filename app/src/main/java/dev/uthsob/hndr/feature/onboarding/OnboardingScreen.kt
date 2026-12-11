@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.onboarding
+package dev.uthsob.hndr.feature.onboarding
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
@@ -42,13 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hackerdeck.core.database.StoryEntity
-import com.hackerdeck.core.designsystem.rememberHaptics
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.feature.discover.StoryCardStack
-import com.hackerdeck.feature.discover.SwipeActionBar
-import com.hackerdeck.feature.discover.SwipeDir
-import com.hackerdeck.feature.discover.rememberCardStackState
+import dev.uthsob.hndr.core.database.StoryEntity
+import dev.uthsob.hndr.core.designsystem.rememberHaptics
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.feature.discover.StoryCardStack
+import dev.uthsob.hndr.feature.discover.SwipeActionBar
+import dev.uthsob.hndr.feature.discover.SwipeDir
+import dev.uthsob.hndr.feature.discover.rememberCardStackState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

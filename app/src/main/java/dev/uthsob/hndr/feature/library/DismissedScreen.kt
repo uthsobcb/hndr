@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.library
+package dev.uthsob.hndr.feature.library
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -29,12 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.hackerdeck.core.designsystem.AppTopBar
-import com.hackerdeck.core.designsystem.ConfirmationDialog
-import com.hackerdeck.core.designsystem.DomainIdentity
-import com.hackerdeck.core.designsystem.EmptyState
-import com.hackerdeck.core.designsystem.LoadingSkeleton
-import com.hackerdeck.core.designsystem.StoryMetadataRow
+import dev.uthsob.hndr.core.designsystem.AppTopBar
+import dev.uthsob.hndr.core.designsystem.ConfirmationDialog
+import dev.uthsob.hndr.core.designsystem.DomainIdentity
+import dev.uthsob.hndr.core.designsystem.EmptyState
+import dev.uthsob.hndr.core.designsystem.LoadingSkeleton
+import dev.uthsob.hndr.core.designsystem.StoryMetadataRow
 
 @Composable
 fun DismissedScreen(onBack: () -> Unit, onOpenStory: (Long) -> Unit, viewModel: DismissedViewModel = hiltViewModel()) {

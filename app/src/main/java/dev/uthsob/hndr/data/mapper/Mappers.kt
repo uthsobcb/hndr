@@ -1,9 +1,9 @@
-package com.hackerdeck.data.mapper
+package dev.uthsob.hndr.data.mapper
 
-import com.hackerdeck.core.common.domainOf
-import com.hackerdeck.core.common.isWebUrl
-import com.hackerdeck.core.database.StoryEntity
-import com.hackerdeck.data.remote.HnItemDto
+import dev.uthsob.hndr.core.common.domainOf
+import dev.uthsob.hndr.core.common.isWebUrl
+import dev.uthsob.hndr.core.database.StoryEntity
+import dev.uthsob.hndr.data.remote.HnItemDto
 
 private val STORY_TYPES = setOf("story", "job", "poll")
 

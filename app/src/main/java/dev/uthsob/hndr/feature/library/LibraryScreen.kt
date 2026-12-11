@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.library
+package dev.uthsob.hndr.feature.library
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -7,7 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
-import com.hackerdeck.core.designsystem.rememberHaptics
+import dev.uthsob.hndr.core.designsystem.rememberHaptics
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,21 +57,21 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
-import com.hackerdeck.core.common.hnItemUrl
-import com.hackerdeck.core.common.openWeb
-import com.hackerdeck.core.common.shareText
-import com.hackerdeck.core.database.LibraryItem
-import com.hackerdeck.core.designsystem.AppTopBar
-import com.hackerdeck.core.designsystem.ConfirmationDialog
-import com.hackerdeck.core.designsystem.EmptyState
-import com.hackerdeck.core.designsystem.LoadingSkeleton
-import com.hackerdeck.core.designsystem.StoryListItem
-import com.hackerdeck.core.designsystem.toast
-import com.hackerdeck.domain.model.LibraryFilter
-import com.hackerdeck.domain.model.LibrarySort
-import com.hackerdeck.feature.collections.CollectionCard
-import com.hackerdeck.feature.collections.CollectionPickerDialog
-import com.hackerdeck.feature.collections.NameDialog
+import dev.uthsob.hndr.core.common.hnItemUrl
+import dev.uthsob.hndr.core.common.openWeb
+import dev.uthsob.hndr.core.common.shareText
+import dev.uthsob.hndr.core.database.LibraryItem
+import dev.uthsob.hndr.core.designsystem.AppTopBar
+import dev.uthsob.hndr.core.designsystem.ConfirmationDialog
+import dev.uthsob.hndr.core.designsystem.EmptyState
+import dev.uthsob.hndr.core.designsystem.LoadingSkeleton
+import dev.uthsob.hndr.core.designsystem.StoryListItem
+import dev.uthsob.hndr.core.designsystem.toast
+import dev.uthsob.hndr.domain.model.LibraryFilter
+import dev.uthsob.hndr.domain.model.LibrarySort
+import dev.uthsob.hndr.feature.collections.CollectionCard
+import dev.uthsob.hndr.feature.collections.CollectionPickerDialog
+import dev.uthsob.hndr.feature.collections.NameDialog
 import kotlinx.coroutines.launch
 
 @Composable

@@ -1,4 +1,4 @@
-package com.hackerdeck.core.network
+package dev.uthsob.hndr.core.network
 
 import okhttp3.Dns
 import okhttp3.Interceptor

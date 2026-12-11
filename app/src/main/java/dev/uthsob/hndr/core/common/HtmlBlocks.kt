@@ -1,4 +1,4 @@
-package com.hackerdeck.core.common
+package dev.uthsob.hndr.core.common
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation

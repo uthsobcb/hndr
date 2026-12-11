@@ -1,4 +1,4 @@
-package com.hackerdeck.app.navigation
+package dev.uthsob.hndr.app.navigation
 
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,7 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.hackerdeck.core.designsystem.AppSnackbarHost
+import dev.uthsob.hndr.core.designsystem.AppSnackbarHost
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -38,15 +38,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.hackerdeck.feature.activity.ActivityScreen
-import com.hackerdeck.feature.collections.CollectionScreen
-import com.hackerdeck.feature.discover.DiscoverScreen
-import com.hackerdeck.feature.library.DismissedScreen
-import com.hackerdeck.feature.library.LibraryScreen
-import com.hackerdeck.feature.onboarding.OnboardingScreen
-import com.hackerdeck.feature.reader.ReaderScreen
-import com.hackerdeck.feature.settings.SettingsScreen
-import com.hackerdeck.feature.story.StoryScreen
+import dev.uthsob.hndr.feature.activity.ActivityScreen
+import dev.uthsob.hndr.feature.collections.CollectionScreen
+import dev.uthsob.hndr.feature.discover.DiscoverScreen
+import dev.uthsob.hndr.feature.library.DismissedScreen
+import dev.uthsob.hndr.feature.library.LibraryScreen
+import dev.uthsob.hndr.feature.onboarding.OnboardingScreen
+import dev.uthsob.hndr.feature.reader.ReaderScreen
+import dev.uthsob.hndr.feature.settings.SettingsScreen
+import dev.uthsob.hndr.feature.story.StoryScreen
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
 

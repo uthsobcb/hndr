@@ -1,6 +1,6 @@
-package com.hackerdeck.feature.comments
+package dev.uthsob.hndr.feature.comments
 
-import com.hackerdeck.data.remote.HnItemDto
+import dev.uthsob.hndr.data.remote.HnItemDto
 
 data class CommentNode(
     val id: Long,

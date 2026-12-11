@@ -1,4 +1,4 @@
-package com.hackerdeck.core.designsystem
+package dev.uthsob.hndr.core.designsystem
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -74,11 +74,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
-import com.hackerdeck.core.common.HtmlBlock
-import com.hackerdeck.core.common.HtmlBlockParser
-import com.hackerdeck.core.common.relativeTime
-import com.hackerdeck.core.common.shortDate
-import com.hackerdeck.core.database.LibraryItem
+import dev.uthsob.hndr.core.common.HtmlBlock
+import dev.uthsob.hndr.core.common.HtmlBlockParser
+import dev.uthsob.hndr.core.common.relativeTime
+import dev.uthsob.hndr.core.common.shortDate
+import dev.uthsob.hndr.core.database.LibraryItem
 
 // ---------------------------------------------------------------- headers & chrome
 

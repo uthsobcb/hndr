@@ -1,4 +1,4 @@
-package com.hackerdeck.feature.collections
+package dev.uthsob.hndr.feature.collections
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import com.hackerdeck.core.database.CollectionWithCount
+import dev.uthsob.hndr.core.database.CollectionWithCount
 
 @Composable
 fun CollectionCard(item: CollectionWithCount, onClick: () -> Unit, modifier: Modifier = Modifier) {

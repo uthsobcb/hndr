@@ -1,16 +1,16 @@
-package com.hackerdeck.feature.settings
+package dev.uthsob.hndr.feature.settings
 
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil.imageLoader
-import com.hackerdeck.core.common.Reminder
-import com.hackerdeck.data.repository.BackupCodec
-import com.hackerdeck.data.repository.InvalidBackupException
-import com.hackerdeck.data.repository.LibraryRepository
-import com.hackerdeck.data.repository.SettingsRepository
-import com.hackerdeck.domain.model.Settings
+import dev.uthsob.hndr.core.common.Reminder
+import dev.uthsob.hndr.data.repository.BackupCodec
+import dev.uthsob.hndr.data.repository.InvalidBackupException
+import dev.uthsob.hndr.data.repository.LibraryRepository
+import dev.uthsob.hndr.data.repository.SettingsRepository
+import dev.uthsob.hndr.domain.model.Settings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
