@@ -1,5 +1,7 @@
 package dev.uthsob.hndr
 
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancel
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -48,13 +50,19 @@ class DiscoverUiTest {
     @get:Rule val rule = createComposeRule()
     private val g = TestGraph()
     private var opened: Long? = null
-    @After fun tearDown() = g.close()
+    private val vms = mutableListOf<DiscoverViewModel>()
+
+    // Stop the ViewModels' coroutines first, so none of them touches the database after it's closed.
+    @After fun tearDown() {
+        vms.forEach { it.viewModelScope.cancel() }
+        g.close()
+    }
 
     private fun launch(vararg ids: Long, feed: String = "topstories"): DiscoverViewModel {
         g.api.feeds[feed] = ids.toList()
         ids.forEach { g.api.story(it, title = "Headline $it", url = null) }
         runBlocking { g.settings.update { it.copy(dailyDeckSize = 0, haptics = false, fetchMetadata = false, reducedMotion = true) } }
-        val vm = DiscoverViewModel(g.stories, g.library, g.settings, ConnectivityMonitor(g.context))
+        val vm = DiscoverViewModel(g.stories, g.library, g.settings, ConnectivityMonitor(g.context)).also(vms::add)
         rule.setContent {
             HackerDeckTheme(Settings(reducedMotion = true, haptics = false)) {
                 DiscoverScreen(SnackbarHostState(), onOpenStory = { opened = it }, onOpenLibrary = {}, onOpenDismissed = {}, viewModel = vm)
@@ -135,7 +143,7 @@ class DiscoverUiTest {
     @Test fun emptyFeedShowsCaughtUp() {
         g.api.feeds["topstories"] = emptyList()
         runBlocking { g.settings.update { it.copy(dailyDeckSize = 0) } }
-        val vm = DiscoverViewModel(g.stories, g.library, g.settings, ConnectivityMonitor(g.context))
+        val vm = DiscoverViewModel(g.stories, g.library, g.settings, ConnectivityMonitor(g.context)).also(vms::add)
         rule.setContent { HackerDeckTheme { DiscoverScreen(SnackbarHostState(), {}, {}, {}, vm) } }
         rule.awaitCondition { rule.onAllNodesWithText("You're all caught up.").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Review dismissed stories").assertExists()
@@ -143,7 +151,7 @@ class DiscoverUiTest {
 
     @Test fun networkErrorShowsRetry() {
         g.api.offline = true
-        val vm = DiscoverViewModel(g.stories, g.library, g.settings, ConnectivityMonitor(g.context))
+        val vm = DiscoverViewModel(g.stories, g.library, g.settings, ConnectivityMonitor(g.context)).also(vms::add)
         rule.setContent { HackerDeckTheme { DiscoverScreen(SnackbarHostState(), {}, {}, {}, vm) } }
         rule.awaitCondition { rule.onAllNodesWithText("Couldn't load stories").fetchSemanticsNodes().isNotEmpty() }
         g.api.offline = false
