@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.BookmarkAdded
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -52,6 +55,7 @@ import com.hackerdeck.core.designsystem.ErrorState
 import com.hackerdeck.core.designsystem.LoadingSkeleton
 import com.hackerdeck.core.designsystem.OfflineBanner
 import com.hackerdeck.core.designsystem.rememberHaptics
+import com.hackerdeck.core.designsystem.toast
 import com.hackerdeck.core.database.StoryEntity
 import com.hackerdeck.domain.model.DailyDeckStatus
 import com.hackerdeck.domain.model.Feed
@@ -79,15 +83,18 @@ fun DiscoverScreen(
             when (e) {
                 is DiscoverEvent.Swiped -> {
                     if (e.direction == SwipeDirection.SAVE) haptics.confirm() else haptics.tick()
-                    snackbar.currentSnackbarData?.dismiss()
                     launch {
-                        val verb = if (e.direction == SwipeDirection.SAVE) "Saved" else "Skipped"
-                        val r = snackbar.showSnackbar("$verb · ${e.title}", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                        val save = e.direction == SwipeDirection.SAVE
+                        val r = snackbar.toast(
+                            "${if (save) "Saved" else "Skipped"} · ${e.title}",
+                            icon = if (save) Icons.Outlined.BookmarkAdded else Icons.Outlined.Close,
+                            actionLabel = "Undo", duration = SnackbarDuration.Short,
+                        )
                         if (r == SnackbarResult.ActionPerformed) viewModel.undo()
                     }
                 }
-                is DiscoverEvent.Undone -> { snackbar.currentSnackbarData?.dismiss(); launch { snackbar.showSnackbar("Restored · ${e.title}") } }
-                is DiscoverEvent.Message -> launch { snackbar.showSnackbar(e.text) }
+                is DiscoverEvent.Undone -> launch { snackbar.toast("Restored · ${e.title}", icon = Icons.AutoMirrored.Outlined.Undo) }
+                is DiscoverEvent.Message -> launch { snackbar.toast(e.text) }
             }
         }
     }

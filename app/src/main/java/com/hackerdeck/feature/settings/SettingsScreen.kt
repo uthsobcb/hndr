@@ -48,6 +48,11 @@ import com.hackerdeck.core.common.openWeb
 import com.hackerdeck.core.designsystem.AppTopBar
 import com.hackerdeck.core.designsystem.ConfirmationDialog
 import com.hackerdeck.core.designsystem.SectionLabel
+import com.hackerdeck.core.designsystem.toast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.hackerdeck.domain.model.Feed
 import com.hackerdeck.domain.model.ReaderAppearance
 import com.hackerdeck.domain.model.SwipeSensitivity
@@ -63,16 +68,16 @@ fun SettingsScreen(snackbar: SnackbarHostState, onShowOnboarding: () -> Unit, vi
     val context = LocalContext.current
     var confirm by remember { mutableStateOf<Confirm?>(null) }
     var info by remember { mutableStateOf<Pair<String, String>?>(null) }
-    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.showSnackbar(it) } } }
+    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.toast(it) } } }
 
     val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(viewModel::exportJson) }
     val exportLinks = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(viewModel::exportLinks) }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(viewModel::import) }
     val scope = rememberCoroutineScope()
-    val toast = { msg: String -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) }; Unit }
+    val toast = { msg: String, icon: ImageVector? -> scope.launch { snackbar.toast(msg, icon) }; Unit }
     val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.setReminder(true, s.reminderHour)
-        else toast("Allow notifications in system settings to get reminders")
+        else toast("Allow notifications in system settings to get reminders", Icons.Outlined.NotificationsOff)
     }
     var versionTaps by remember { mutableIntStateOf(0) }
 
@@ -140,8 +145,8 @@ fun SettingsScreen(snackbar: SnackbarHostState, onShowOnboarding: () -> Unit, vi
             ActionRow("Version", BuildConfig.VERSION_NAME) {
                 versionTaps++
                 when {
-                    versionTaps == 7 -> toast("You found the hidden flag: you're officially a HNDR power user.")
-                    versionTaps in 4..6 -> toast("${7 - versionTaps} more…")
+                    versionTaps == 7 -> toast("You found the hidden flag: you're officially a HNDR power user.", Icons.Outlined.Celebration)
+                    versionTaps in 4..6 -> toast("${7 - versionTaps} more…", null)
                 }
             }
             ActionRow("Hacker News", "news.ycombinator.com") { context.openWeb("https://news.ycombinator.com/") }

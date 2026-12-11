@@ -57,6 +57,7 @@ import com.hackerdeck.core.designsystem.ConfirmationDialog
 import com.hackerdeck.core.designsystem.EmptyState
 import com.hackerdeck.core.designsystem.LoadingSkeleton
 import com.hackerdeck.core.designsystem.StoryListItem
+import com.hackerdeck.core.designsystem.toast
 import com.hackerdeck.domain.model.LibraryFilter
 import com.hackerdeck.domain.model.LibrarySort
 import com.hackerdeck.feature.collections.CollectionCard
@@ -84,7 +85,7 @@ fun LibraryScreen(
     var pickFor by remember { mutableStateOf<Set<Long>?>(null) }
     var newCollection by remember { mutableStateOf(false) }
 
-    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.showSnackbar(it) } } }
+    LaunchedEffect(viewModel) { viewModel.messages.collect { launch { snackbar.toast(it) } } }
     BackHandler(selection.isNotEmpty()) { viewModel.clearSelection() }
 
     Column(Modifier.fillMaxSize()) {
