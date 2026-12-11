@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil.imageLoader
+import com.hackerdeck.core.common.Reminder
 import com.hackerdeck.data.repository.BackupCodec
 import com.hackerdeck.data.repository.InvalidBackupException
 import com.hackerdeck.data.repository.LibraryRepository
@@ -33,6 +34,11 @@ class SettingsViewModel @Inject constructor(
 
     fun update(transform: (Settings) -> Settings) = viewModelScope.launch { repo.update(transform) }
 
+    fun setReminder(enabled: Boolean, hour: Int) = viewModelScope.launch {
+        repo.update { it.copy(reminderEnabled = enabled, reminderHour = hour) }
+        Reminder.schedule(context, enabled, hour)
+    }
+
     fun exportJson(uri: Uri) = io("Library exported", "Couldn't write the export file.") {
         val json = BackupCodec.encode(library.exportBackup())
         context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(json.toByteArray()) }
@@ -48,7 +54,7 @@ class SettingsViewModel @Inject constructor(
             val raw = withContext(Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)!!.use { input ->
                     val bytes = input.readNBytesCompat(BackupCodec.MAX_BYTES + 1)
-                    if (bytes.size > BackupCodec.MAX_BYTES) throw InvalidBackupException("This file is too large to be a HackerDeck backup.")
+                    if (bytes.size > BackupCodec.MAX_BYTES) throw InvalidBackupException("This file is too large to be a HNDR backup.")
                     String(bytes, Charsets.UTF_8)
                 }
             }
@@ -71,9 +77,10 @@ class SettingsViewModel @Inject constructor(
         context.imageLoader.memoryCache?.clear()
         context.imageLoader.diskCache?.clear()
     }
-    fun resetAll() = io("All HackerDeck data was reset", null) {
+    fun resetAll() = io("All HNDR data was reset", null) {
         library.resetAll()
         repo.reset()
+        Reminder.schedule(context, enabled = false, hour = 0)
         repo.update { it.copy(onboardingDone = true) }
     }
 

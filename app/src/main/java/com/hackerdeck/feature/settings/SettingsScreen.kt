@@ -1,5 +1,7 @@
 package com.hackerdeck.feature.settings
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -29,8 +31,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +68,13 @@ fun SettingsScreen(snackbar: SnackbarHostState, onShowOnboarding: () -> Unit, vi
     val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(viewModel::exportJson) }
     val exportLinks = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(viewModel::exportLinks) }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(viewModel::import) }
+    val scope = rememberCoroutineScope()
+    val toast = { msg: String -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) }; Unit }
+    val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.setReminder(true, s.reminderHour)
+        else toast("Allow notifications in system settings to get reminders")
+    }
+    var versionTaps by remember { mutableIntStateOf(0) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item { AppTopBar("Settings") }
@@ -88,11 +99,27 @@ fun SettingsScreen(snackbar: SnackbarHostState, onShowOnboarding: () -> Unit, vi
             ActionRow("Show onboarding again", null, onClick = onShowOnboarding)
         }
 
+        item { Section("Notifications") }
+        item {
+            SwitchRow("Daily reminder", "A nudge to check the latest stories", s.reminderEnabled) { on ->
+                if (on && Build.VERSION.SDK_INT >= 33) notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else viewModel.setReminder(on, s.reminderHour)
+            }
+            if (s.reminderEnabled) {
+                ChoiceRow("Remind me at", s.reminderHour, listOf(8, 12, 18, 21), ::hourLabel) { h -> viewModel.setReminder(true, h) }
+            }
+        }
+
+        item { Section("Just for fun") }
+        item {
+            ActionRow("Crack a fortune cookie", "Wisdom from the comment section") { info = "Your fortune" to FORTUNES.random() }
+        }
+
         item { Section("Data and privacy") }
         item {
-            ActionRow("Export library (JSON)", "Saved stories, read state and collections") { exportJson.launch("hackerdeck-${LocalDate.now()}.json") }
-            ActionRow("Export article links", "Plain text list of titles and URLs") { exportLinks.launch("hackerdeck-links-${LocalDate.now()}.txt") }
-            ActionRow("Import backup", "Merges a HackerDeck JSON backup into your library") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            ActionRow("Export library (JSON)", "Saved stories, read state and collections") { exportJson.launch("hndr-${LocalDate.now()}.json") }
+            ActionRow("Export article links", "Plain text list of titles and URLs") { exportLinks.launch("hndr-links-${LocalDate.now()}.txt") }
+            ActionRow("Import backup", "Merges a HNDR JSON backup into your library") { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             ActionRow("Clear dismissed stories", "Skipped stories may appear again") {
                 confirm = Confirm("Clear dismissed stories?", "Stories you skipped may show up in your deck again. Saved stories aren't affected.", "Clear", viewModel::clearDismissed)
             }
@@ -103,23 +130,34 @@ fun SettingsScreen(snackbar: SnackbarHostState, onShowOnboarding: () -> Unit, vi
                 confirm = Confirm("Clear cached content?", "Cached feeds and images will be downloaded again when needed. Your library is kept.", "Clear", viewModel::clearCache)
             }
             ActionRow("Reset all data", "Deletes your library, collections, history and settings", destructive = true) {
-                confirm = Confirm("Reset HackerDeck?", "This permanently deletes your saved stories, collections, swipe and reading history, and settings. Export a backup first if you want to keep anything.", "Reset everything", viewModel::resetAll)
+                confirm = Confirm("Reset HNDR?", "This permanently deletes your saved stories, collections, swipe and reading history, and settings. Export a backup first if you want to keep anything.", "Reset everything", viewModel::resetAll)
             }
             ActionRow("Privacy", null) { info = "Privacy" to PRIVACY }
         }
 
         item { Section("About") }
         item {
-            ActionRow("Version", BuildConfig.VERSION_NAME) {}
+            ActionRow("Version", BuildConfig.VERSION_NAME) {
+                versionTaps++
+                when {
+                    versionTaps == 7 -> toast("You found the hidden flag: you're officially a HNDR power user.")
+                    versionTaps in 4..6 -> toast("${7 - versionTaps} more…")
+                }
+            }
             ActionRow("Hacker News", "news.ycombinator.com") { context.openWeb("https://news.ycombinator.com/") }
             ActionRow("Attribution", "Stories and comments come from the official Hacker News API") { context.openWeb("https://github.com/HackerNews/API") }
             if (BuildConfig.REPO_URL.isNotBlank()) ActionRow("Source code", BuildConfig.REPO_URL) { context.openWeb(BuildConfig.REPO_URL) }
             ActionRow("Open-source licenses", null) { info = "Open-source licenses" to LICENSES }
             Text(
-                "HackerDeck is an independent Hacker News client. It is not affiliated with, endorsed by or sponsored by Hacker News or Y Combinator.",
+                "HNDR is an independent Hacker News client. It is not affiliated with, endorsed by or sponsored by Hacker News or Y Combinator.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             )
+        }
+
+        item { Section("Credits") }
+        item {
+            ActionRow("Built by Uthsob", "uthsob.dev") { context.openWeb("https://uthsob.dev") }
         }
     }
 
@@ -201,14 +239,34 @@ private fun SliderRow(title: String, value: Int, range: IntRange, onChange: (Int
     }
 }
 
+private fun hourLabel(h: Int) = when {
+    h == 0 -> "12 AM"
+    h < 12 -> "$h AM"
+    h == 12 -> "12 PM"
+    else -> "${h - 12} PM"
+}
+
+private val FORTUNES = listOf(
+    "There are two hard things in computer science: cache invalidation, naming things, and off-by-one errors.",
+    "It works on my machine. Ship the machine.",
+    "The best code is the code you never wrote.",
+    "A week of coding can save you an hour of planning.",
+    "Every \"Show HN\" was once a weekend project someone almost didn't post.",
+    "Premature optimization is the root of all evil. Mature optimization is just evil.",
+    "Your side project will be done in two weeks. It has been two weeks for three years.",
+    "Read the comments before the article. That's where the real article is.",
+    "Somewhere, a legacy system you wrote is still running. Be kind to your past self.",
+    "Weeks of debugging can save you hours of reading the docs.",
+)
+
 private val PRIVACY = """
-HackerDeck has no accounts, ads, analytics or tracking identifiers, and no server of its own.
+HNDR has no accounts, ads, analytics or tracking identifiers, and no server of its own.
 
 Your saved stories, collections, swipe history, reading history and settings are stored only on this device. They're excluded from cloud backup; use Export to keep a copy.
 
 To show stories, the app talks to the official Hacker News API (hacker-news.firebaseio.com). With "Article previews" on, it also fetches the linked article page to read its title image and description, and loads images and icons from those sites. Opening an article loads it in your browser.
 
-Those services see normal network information such as your IP address and that a request was made, just as when you visit them in a browser. HackerDeck doesn't make you anonymous.
+Those services see normal network information such as your IP address and that a request was made, just as when you visit them in a browser. HNDR doesn't make you anonymous.
 
 The preview fetcher never sends cookies or credentials, refuses non-web links and private or local network addresses, and stops after a small amount of data.
 """.trimIndent()

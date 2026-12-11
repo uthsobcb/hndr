@@ -68,7 +68,7 @@ fun OkHttpClient.externalContentClient(): OkHttpClient = newBuilder()
     .addInterceptor { chain ->
         chain.proceed(
             chain.request().newBuilder()
-                .header("User-Agent", "Mozilla/5.0 (Linux; Android) HackerDeck/1.0")
+                .header("User-Agent", "Mozilla/5.0 (Linux; Android) HNDR/1.0")
                 .header("Accept", "text/html,application/xhtml+xml,image/*;q=0.8")
                 .build()
         )

@@ -49,12 +49,12 @@ object BackupCodec {
      * individually bad fields are normalized (invalid URLs dropped, text truncated).
      */
     fun decode(raw: String): Backup {
-        if (raw.length > MAX_BYTES) throw InvalidBackupException("This file is too large to be a HackerDeck backup.")
+        if (raw.length > MAX_BYTES) throw InvalidBackupException("This file is too large to be a HNDR backup.")
         val backup = runCatching { json.decodeFromString(Backup.serializer(), raw) }
-            .getOrElse { throw InvalidBackupException("This file isn't a valid HackerDeck backup.") }
-        if (backup.format != Backup.FORMAT) throw InvalidBackupException("This file isn't a HackerDeck backup.")
-        if (backup.version !in 1..1) throw InvalidBackupException("This backup was made by a newer version of HackerDeck.")
-        if (backup.stories.size > MAX_STORIES || backup.collections.size > MAX_COLLECTIONS) throw InvalidBackupException("This backup has more entries than HackerDeck supports.")
+            .getOrElse { throw InvalidBackupException("This file isn't a valid HNDR backup.") }
+        if (backup.format != Backup.FORMAT) throw InvalidBackupException("This file isn't a HNDR backup.")
+        if (backup.version !in 1..1) throw InvalidBackupException("This backup was made by a newer version of HNDR.")
+        if (backup.stories.size > MAX_STORIES || backup.collections.size > MAX_COLLECTIONS) throw InvalidBackupException("This backup has more entries than HNDR supports.")
         val stories = backup.stories
             .filter { it.id > 0 && it.title.isNotBlank() }
             .distinctBy { it.id }

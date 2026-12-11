@@ -117,7 +117,7 @@ private fun IntroPage() {
             IllustrationCard(-2f, 1f, Modifier, accent = true)
         }
         Spacer(Modifier.height(40.dp))
-        Headline("Your next great read is one swipe away.", "HackerDeck turns Hacker News into a deck of cards. Keep what matters, skip what doesn't.")
+        Headline("Your next great read is one swipe away.", "HNDR turns Hacker News into a deck of cards. Keep what matters, skip what doesn't.")
     }
 }
 

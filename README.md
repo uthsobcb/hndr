@@ -1,8 +1,8 @@
-# HackerDeck
+# HNDR
 
 **Discover what matters. Skip what doesn't.**
 
-HackerDeck is a swipe-first Hacker News reader for Android. Stories arrive as a deck of cards:
+HNDR is a swipe-first Hacker News reader for Android. Stories arrive as a deck of cards:
 swipe right to save, left to skip, up (or tap) to open the story and its discussion. Saved stories
 live in a local library you can search, organise into collections and read offline.
 
@@ -44,5 +44,5 @@ the available updates.
 - [Privacy](docs/PRIVACY.md): what is stored and what goes over the network
 - [Features](docs/FEATURES.md): implemented and deferred features, known limitations
 
-HackerDeck is an independent client and is not affiliated with Hacker News or Y Combinator.
+HNDR is an independent client and is not affiliated with Hacker News or Y Combinator.
 Content comes from the [official Hacker News API](https://github.com/HackerNews/API).

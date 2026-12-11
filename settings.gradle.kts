@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "HackerDeck"
+rootProject.name = "HNDR"
 include(":app")

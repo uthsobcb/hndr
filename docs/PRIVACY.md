@@ -1,6 +1,6 @@
 # Privacy
 
-HackerDeck has no accounts, ads, analytics SDKs, tracking identifiers or server of its own.
+HNDR has no accounts, ads, analytics SDKs, tracking identifiers or server of its own.
 It requests only `INTERNET`, `ACCESS_NETWORK_STATE` and `VIBRATE`.
 
 ## Stored on the device
@@ -19,7 +19,7 @@ Settings › Data and privacy can export, import or clear them.
 | Your browser (Custom Tabs) | Opening an article or HN link | Whatever that browser normally shares |
 
 No cookies or credentials are sent with preview requests. Those requests are refused for non-web
-URLs, private or local network addresses and plain HTTP. HackerDeck doesn't make you anonymous: the
+URLs, private or local network addresses and plain HTTP. HNDR doesn't make you anonymous: the
 services above see ordinary network information, as with any browser visit.
 
 ## Imports

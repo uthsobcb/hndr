@@ -44,4 +44,7 @@ data class Settings(
     val onboardingDone: Boolean = false,
     val libraryCompact: Boolean = false,
     val fetchMetadata: Boolean = true,
+    val reminderEnabled: Boolean = false,
+    /** Hour of day (0-23) for the daily reminder. */
+    val reminderHour: Int = 9,
 )

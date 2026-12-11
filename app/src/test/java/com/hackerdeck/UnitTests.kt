@@ -214,3 +214,12 @@ class CommentTreeTest {
         assertEquals(2, (rows[0] as CommentRow.Comment).hiddenCount)
     }
 }
+
+class ReminderTest {
+    @Test fun delayUntilNextHour() {
+        val now = java.time.LocalDateTime.of(2026, 1, 1, 10, 30)
+        assertEquals(java.time.Duration.ofMinutes(30), com.hackerdeck.core.common.Reminder.delayUntil(11, now))
+        assertEquals(java.time.Duration.ofHours(23).plusMinutes(30), com.hackerdeck.core.common.Reminder.delayUntil(10, now))
+        assertEquals(java.time.Duration.ofDays(1), com.hackerdeck.core.common.Reminder.delayUntil(10, now.withMinute(0)))
+    }
+}

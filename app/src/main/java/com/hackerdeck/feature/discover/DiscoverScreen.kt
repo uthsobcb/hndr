@@ -135,11 +135,11 @@ private fun DiscoverHeader(daily: DailyDeckStatus?, busy: Boolean, onRefresh: ()
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             buildAnnotatedString {
-                append("Hacker")
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("Deck") }
+                append("HN")
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("DR") }
             },
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.weight(1f).semantics { heading(); contentDescription = "HackerDeck" },
+            modifier = Modifier.weight(1f).semantics { heading(); contentDescription = "HNDR" },
         )
         if (daily != null) DailyDeckProgress(daily)
         IconButton(onClick = onRefresh, enabled = !busy) {
