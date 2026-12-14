@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="HNDR logo">
+  <rect width="108" height="108" rx="24" fill="#FF6600"/>
+  <g transform="rotate(-10 54 54)">
+    <path fill="#FFFFFF" fill-opacity="0.35" d="M40,34h28a4,4 0 0 1 4,4v36a4,4 0 0 1 -4,4h-28a4,4 0 0 1 -4,-4v-36a4,4 0 0 1 4,-4z"/>
+  </g>
+  <g transform="rotate(8 54 54)">
+    <path fill="#FFFFFF" d="M40,32h28a4,4 0 0 1 4,4v36a4,4 0 0 1 -4,4h-28a4,4 0 0 1 -4,-4v-36a4,4 0 0 1 4,-4z"/>
+    <path fill="#FF6600" d="M44,40h4.2l5.8,9.6l5.8,-9.6h4.2l-8,12.6v8.4h-4v-8.4z"/>
+  </g>
+</svg>

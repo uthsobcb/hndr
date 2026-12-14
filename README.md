@@ -1,12 +1,36 @@
+![HNDR logo](docs/logo.svg)
+
 # HNDR
 
 **Discover what matters. Skip what doesn't.**
 
-HNDR is a swipe-first Hacker News reader for Android. Stories arrive as a deck of cards:
-swipe right to save, left to skip, up (or tap) to open the story and its discussion. Saved stories
-live in a local library you can search, organise into collections and read offline.
+Hacker News, one card at a time. HNDR is a native Android reader that turns your feed into a
+deck of stories. Swipe right to save something interesting, left to skip, or up (or tap) to
+explore a story and its discussion. Build a reading list that feels like yours.
 
-No account, no backend, no analytics. Everything personal stays on the device.
+No account, no app backend, no analytics. Your library and preferences stay on your device.
+
+## Behind the name
+
+**HN** comes from **Hacker News**. **DR** is borrowed from **TL;DR** ("too long; didn't read").
+Put them together and you get **HNDR**: a small nod to finding what deserves your attention
+in a busy feed.
+
+## Make Hacker News your own
+
+- **Swipe through the feeds.** Browse Top, Latest, Best, Ask, Show and Jobs as a deck of cards.
+- **Set your daily pace.** Choose 15, 30 or 50 stories a day, or keep the deck unlimited.
+- **Save now, come back later.** Search your library, organise stories into collections and
+  keep track of what you've read. Saved story details and previews work offline; full articles
+  still need a connection.
+- **Go beyond the headline.** Explore threaded comments or open articles in a text-focused
+  reader with light, dark and sepia themes.
+- **Keep it personal.** Adjust the appearance and swipe feel, and export or import your library.
+
+## Built using AI
+
+HNDR was built using AI. It's a personal project exploring a simpler, more deliberate way
+to browse Hacker News—and what can be made with AI as part of the development process.
 
 ## Build
 
