@@ -10,6 +10,26 @@ explore a story and its discussion. Build a reading list that feels like yours.
 
 No account, no app backend, no analytics. Your library and preferences stay on your device.
 
+<p align="center">
+  <img src="docs/screenshots/swipe.gif" width="260" alt="Swiping a story left to skip, right to save, and up to open it">
+</p>
+
+| Discover | Story | Library | Settings |
+|---|---|---|---|
+| ![Discover deck](docs/screenshots/discover.png) | ![Story and discussion](docs/screenshots/story.png) | ![Library](docs/screenshots/library.png) | ![Settings](docs/screenshots/settings.png) |
+
+## Install
+
+HNDR runs on Android 8.0 (API 26) or newer.
+
+1. On your phone, open the [latest release](https://github.com/uthsobcb/hndr/releases/latest) and download `hndr-<version>.apk`.
+2. Open the downloaded file. If Android asks, allow your browser or file manager to install unknown apps.
+3. Tap **Install**, then open HNDR.
+
+To update, install the newer APK over the old one; your library is kept.
+
+Or with a computer: `adb install hndr-<version>.apk`.
+
 ## Behind the name
 
 **HN** comes from **Hacker News**. **DR** is borrowed from **TL;DR** ("too long; didn't read").
@@ -40,12 +60,13 @@ Requirements: JDK 17, Android SDK with platform 35 (`ANDROID_HOME` or `local.pro
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest      # unit, Room, migration and Compose UI tests (Robolectric, no device needed)
 ./gradlew lintDebug
-./gradlew assembleRelease        # R8-minified; signed with the debug key — replace before publishing
+./gradlew assembleRelease        # R8-minified, app/build/outputs/apk/release/app-release.apk
 ```
 
 Install on a device: `adb install app/build/outputs/apk/debug/app-debug.apk`.
 
-To show a source link in Settings › About, set `REPO_URL` in `app/build.gradle.kts`.
+Release builds are signed with the key named in a gitignored `keystore.properties` at the repo root
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Without that file they fall back to the debug key.
 
 ## Toolchain
 
@@ -67,6 +88,10 @@ the available updates.
 - [Architecture](docs/ARCHITECTURE.md): layers, data flow, database schema, swipe system
 - [Privacy](docs/PRIVACY.md): what is stored and what goes over the network
 - [Features](docs/FEATURES.md): implemented and deferred features, known limitations
+
+## License
+
+[MIT](LICENSE)
 
 HNDR is an independent client and is not affiliated with Hacker News or Y Combinator.
 Content comes from the [official Hacker News API](https://github.com/HackerNews/API).
